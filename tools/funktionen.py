@@ -34,7 +34,6 @@ T = [
  ('Rückfall auf WGs Raum', 'Fehler, Oberfläche meldet sich 6 s nicht, Absturz beim Öffnen', 'WGs Raum öffnet sich', 'mod:_fallback mod:_setGuard'),
  ('Verschieben', 'Titelleiste ziehen', 'Raum folgt der Maus, Position wird gespeichert', "app:wdrag impl:'savePos'"),
  ('Größe ändern', 'Ecke unten rechts ziehen; Doppelklick = Originalgröße', 'der ganze Raum wächst oder schrumpft (70 bis 200 %, höchstens Bildschirmgröße), wird gespeichert', "app:zdrag impl:'saveZoom'"),
- ('Eigenes Fenster', 'Knopf „Eigenes Fenster“ in der Titelleiste; zurück mit „Zurück ins Spiel“, Fenster schließen oder dem WG-Kanalknopf', 'der Raum läuft im Browser weiter (nur auf diesem PC erreichbar), im Spiel ist er so lange versteckt', "app:POPOUT impl:_openPopout"),
  ('Garage bleibt bedienbar', 'immer', 'nur die Raumfläche nimmt Mausklicks an', 'app:updateInputArea'),
 ]),
 ('Panzerwahl', [

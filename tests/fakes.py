@@ -559,10 +559,6 @@ def makeWorld(settings=None):
         time = staticmethod(lambda: w.clock.now)
     w.impl.time = Time
     w.state = {}
-    package = types.ModuleType('ez_room')
-    package.__path__ = [os.path.join(SRC, 'ez_room')]
-    sys.modules['ez_room'] = package
-    sys.modules.pop('ez_room.popout', None)
 
     def tank(cd, **state):
         w.vehicles[cd] = Vehicle(cd, **state)
