@@ -740,7 +740,7 @@ const TANK_TEXTS = {
     wait: ["{0} wird gesetzt …", "Setting {0} …"],
     saved: ["{0} gemerkt, kommt beim Einsteigen in einen Platz", "{0} saved, it is set when you take a slot"],
     ready: ["{0} nicht gesetzt: Du bist „Bereit“. Erst „Bereit“ zurücknehmen.", "{0} not set: you are \u201cReady\u201d. Undo \u201cReady\u201d first."],
-    frozen: ["{0} nicht gesetzt: Der Raum ist gerade gesperrt (Countdown, Suche oder Gefecht)", "{0} not set: the room is locked right now (countdown, search or battle)"],
+    frozen: ["{0} nicht gesetzt: Raum gerade gesperrt (Countdown, Suche, Gefecht)", "{0} not set: room locked right now (countdown, search, battle)"],
     level: ["{0} nicht gesetzt: falsche Stufe, erlaubt ist {1}", "{0} not set: wrong tier, allowed is {1}"],
     filter: ["{0} nicht gesetzt: auf deinem Platz nicht erlaubt", "{0} not set: not allowed in your slot"],
     battle: ["{0} nicht gesetzt: Der Panzer ist noch im Gefecht", "{0} not set: the tank is still in battle"],

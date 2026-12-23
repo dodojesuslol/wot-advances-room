@@ -14,7 +14,7 @@ Languages: English, Deutsch, Polski, Čeština, Français, Español, Italiano, T
 
 1. Download `EZ_ROOM_<version>.zip` from [Releases](../../releases) and unzip it.
 2. Put `EZ_ROOM_<version>.wotmod` into `<WoT folder>\mods\<game version>\`
-   (e.g. `C:\Games\World_of_Tanks_EU\mods\2.4.2.1\`).
+   (e.g. `C:\Games\World_of_Tanks_EU\mods\2.4.2.2\`).
 3. Delete any older `EZ_ROOM_*.wotmod` and `ez.advances_room_*.wotmod` files there (two versions make the client hang on start).
 4. Start the game. The zip contains the same guide as `README.txt` (EN) and `LIESMICH.txt` (DE).
 
