@@ -27,7 +27,7 @@ from helpers.i18n import makeString
 from adisp import adisp_process
 from skeletons.gui.impl import IGuiLoader
 
-__version__ = '0.9.1'
+__version__ = '0.9.2'
 _logger = logging.getLogger('EZ_ROOM')
 _logger.setLevel(logging.INFO)
 _LAYOUT_PATH = ('ez_room', 'views', 'EzRoomView')
@@ -66,6 +66,9 @@ def _saneSettings(data):
     if 'pos' in data and not (isinstance(pos, list) and len(pos) == 2 and _isNumber(pos[0]) and _isNumber(pos[1])):
         _logger.warning('settings.json: bad pos %r ignored', pos)
         del data['pos']
+    if 'zoom' in data and not (_isNumber(data['zoom']) and 0.5 <= data['zoom'] <= 3):
+        _logger.warning('settings.json: bad zoom %r ignored', data['zoom'])
+        del data['zoom']
     for name in ('sort', 'candSort'):
         if name in data and not isinstance(data[name], dict):
             _logger.warning('settings.json: bad %s %r ignored', name, data[name])
@@ -2452,6 +2455,10 @@ class EzRoomView(ViewImpl):
             settings = loadSettings()
             settings['pos'] = [int(args.get('x') or 0), int(args.get('y') or 0)]
             saveSettings(settings)
+        elif action == 'saveZoom':
+            settings = loadSettings()
+            settings['zoom'] = round(float(args.get('zoom') or 1), 2)
+            saveSettings(settings)
         elif action == 'moveTo':
             # panel mode only: our small window follows the mouse while the title bar is dragged
             window = self.getParentWindow()
@@ -3194,7 +3201,7 @@ class EzTestRoomView(EzRoomView):
         self._snapshotPending = False  # the test room never overwrites the real room's snapshot
 
     def _action(self, action, args):
-        if action in ('uiReady', 'log', 'rawView', 'autoReady', 'savePos', 'moveTo', 'sort', 'copyLink', 'wgTipHide'):
+        if action in ('uiReady', 'log', 'rawView', 'autoReady', 'savePos', 'saveZoom', 'moveTo', 'sort', 'copyLink', 'wgTipHide'):
             return super(EzTestRoomView, self)._action(action, args)
         if action in ('minimize', 'close', 'back', 'wgRoom'):
             self.close()

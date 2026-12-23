@@ -415,8 +415,9 @@ class Actions(Room):
         self.do('sort', key='tank', dir=1)
         self.do('sort', target='cand', key='rating', dir=-1)
         self.do('autoReady')
+        self.do('saveZoom', zoom=1.25)
         w.impl._settings = None  # Neustart
-        self.assertEqual(w.impl.loadSettings(), {'pos': [12, 34], 'sort': {'key': 'tank', 'dir': 1}, 'candSort': {'key': 'rating', 'dir': -1}, 'autoReady': True})
+        self.assertEqual(w.impl.loadSettings(), {'pos': [12, 34], 'sort': {'key': 'tank', 'dir': 1}, 'candSort': {'key': 'rating', 'dir': -1}, 'autoReady': True, 'zoom': 1.25})
 
 
 class AutoReady(Room):
@@ -459,7 +460,7 @@ class OldSettings(Room):
 
 
 class StrangeSettings(Room):
-    settings = '{"pos": "links", "sort": 3, "autoReady": true}'
+    settings = '{"pos": "links", "sort": 3, "zoom": "gross", "autoReady": true}'
 
     def test_schlechte_werte(self):
         self.w.open()

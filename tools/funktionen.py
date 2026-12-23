@@ -33,6 +33,7 @@ T = [
  ('Wieder da mit der Garage', 'Spiel schließt das Fenster (z. B. Fahrzeugansicht)', 'Raum kommt zurück, sobald die Garage lädt', 'impl:armReopen'),
  ('Rückfall auf WGs Raum', 'Fehler, Oberfläche meldet sich 6 s nicht, Absturz beim Öffnen', 'WGs Raum öffnet sich', 'mod:_fallback mod:_setGuard'),
  ('Verschieben', 'Titelleiste ziehen', 'Raum folgt der Maus, Position wird gespeichert', "app:wdrag impl:'savePos'"),
+ ('Größe ändern', 'Ecke unten rechts ziehen; Doppelklick = Originalgröße', 'der ganze Raum wächst oder schrumpft (70 bis 200 %, höchstens Bildschirmgröße), wird gespeichert', "app:zdrag impl:'saveZoom'"),
  ('Garage bleibt bedienbar', 'immer', 'nur die Raumfläche nimmt Mausklicks an', 'app:updateInputArea'),
 ]),
 ('Panzerwahl', [
@@ -91,7 +92,7 @@ T = [
 ]
 out = ['# Funktionen von EZ ROOM', '', 'Erzeugt mit `python3 tools/funktionen.py`. `impl.py` und `mod_ez_room.py` liegen unter `src/res/scripts/client/`, `app.js` unter `src/res/gui/gameface/mods/ez_room/`.', '',
        '**Tasten:** Enter = Chat senden, Esc = Chat verlassen / Liste schließen / Ziehen abbrechen, F5 = neu laden (nur Dev).', '',
-       '**Einstellungen** (`mods/configs/ez_room/settings.json`, Format unverändert): `pos`, `sort`, `candSort`, `autoReady`, `useWgRoom`, `windowMode`.', '']
+       '**Einstellungen** (`mods/configs/ez_room/settings.json`, Format unverändert, `zoom` ist neu): `pos`, `zoom`, `sort`, `candSort`, `autoReady`, `useWgRoom`, `windowMode`.', '']
 for title, rows in T:
     out += ['## ' + title, '', '| Funktion | Auslöser | Erwartetes Verhalten | Code |', '|---|---|---|---|']
     out += ['| %s | %s | %s | %s |' % (a, b, c, ', '.join('`%s`' % where(r) for r in d.split())) for a, b, c, d in rows] + ['']

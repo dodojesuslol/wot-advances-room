@@ -165,6 +165,47 @@ async function run() {
     document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }));
     await frame();
     check("ueber den Rand: Flaeche nur bis zum Rand", area[0] + area[2] <= c.width + 1 && area[2] > 50 && area[2] < 1038 * s && !inputAreaRetry && last().action === "savePos", area);
+    // Groesse aendern: Ecke ziehen, dann muss alles weiter treffen
+    pos = { x: 20, y: 10 };
+    const dragGrip = async (dx, dy) => {
+        const g = q("[data-grip]").getBoundingClientRect();
+        mouse("mousedown", q("[data-grip]"));
+        document.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: g.left + g.width / 2 + dx, clientY: g.top + g.height / 2 + dy }));
+        await frame();
+        document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }));
+        await frame();
+    };
+    const max = Math.min(c.width / s / 1038, c.height / s / 707); // mehr passt nicht auf den Schirm
+    for (const wish of [Math.min(1.25, max), 0.8]) {
+        pos = { x: 20, y: 10 };
+        zoomWish = 1;
+        placePanel();
+        sent.length = 0;
+        await dragGrip((wish - 1) * 1038 * s, (wish - 1) * 707 * s);
+        const box = q("#panel").getBoundingClientRect();
+        const real = box.width / (1038 * s);
+        check("Groesse " + wish.toFixed(2), Math.abs(real - wish) < 0.011 && last().action === "saveZoom" && Math.abs(last().zoom - real) < 0.001, [real, sent]);
+        check("Groesse " + wish.toFixed(2) + ": Mausflaeche", Math.abs(area[2] - box.width) < 2 && Math.abs(area[3] - box.height) < 2, [area, box.width, box.height]);
+        await push((d) => { d.me.isCommander = true; d.rally.isCommander = true; d.grid = { clickEnabled: true, points: [] }; });
+        sent.length = 0;
+        const m = q("#gmap").getBoundingClientRect();
+        mouse("mousedown", q("#gmap"), 0, m.width * 0.25, m.height * 0.75);
+        check("Groesse " + wish.toFixed(2) + ": Karte trifft", last() && Math.abs(last().x - 0.25) < 0.01 && Math.abs(last().y - 0.75) < 0.01, sent);
+        while (room.chat.lines.length < 60) room.chat.lines.push(room.chat.lines[1]);
+        await push(() => {});
+        const bar = q("[data-sbar=chatlog]");
+        mouse("mousedown", bar, 0, 1, bar.getBoundingClientRect().height / 2);
+        document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }));
+        const list = q("#chatlog");
+        check("Groesse " + wish.toFixed(2) + ": Rollbalken trifft", Math.abs(list.scrollTop / (list.scrollHeight - list.clientHeight) - 0.5) < 0.05, list.scrollTop / (list.scrollHeight - list.clientHeight));
+    }
+    await dragGrip(9000, 9000);
+    const big = q("#panel").getBoundingClientRect();
+    check("nie groesser als der Schirm", big.width <= c.width + 1 && big.height <= c.height + 1 && area[1] + big.height <= c.height + 2 && area[0] + big.width <= c.width + 2, [area, big.width, big.height]);
+    await dragGrip(-9000, -9000);
+    check("nie zu klein", zoom() === 0.7, zoom());
+    q("[data-grip]").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    check("Doppelklick: Originalgroesse", zoom() === 1 && last().zoom === 1, sent);
     // leere und halbe Daten
     for (const empty of [{ lang: "de" }, { lang: "xx", slots: [], candidates: [], chat: { lines: [] } }, { lang: "de", slots: [null, {}, { player: null }], candidates: [{ headerText: "x" }] }]) {
         errors.length = 0;

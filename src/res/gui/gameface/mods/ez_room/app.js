@@ -1123,6 +1123,16 @@ function runClock() {
 
 const PANEL_W = 1038; // rem, same size as WG's whole room window
 const PANEL_H = 707;
+// Groesse des Raums (Ecke unten rechts ziehen): alles wird als Ganzes skaliert
+const ZOOM_MIN = 0.7;
+const ZOOM_MAX = 2;
+let zoomWish = 1; // gespeicherter Wunsch; zoom() begrenzt ihn auf den Bildschirm
+let zdrag = null; // Groesse ziehen {mx, my, z}
+function zoom() {
+    const c = fullMode() ? clientRem() : null;
+    const max = c ? Math.min(ZOOM_MAX, c.w / PANEL_W, c.h / PANEL_H) : ZOOM_MAX;
+    return Math.max(ZOOM_MIN, Math.min(max, zoomWish));
+}
 const RESIZE_RETRY_MS = 50;
 let appliedSize = "";
 let resizeTimer = 0;
@@ -1188,7 +1198,7 @@ function wantedSize() {
         const s = env(() => viewEnv.getClientSizePx(), null);
         return s && s.width ? [Math.round(s.width), Math.round(s.height)] : null;
     }
-    return [Math.round(remToPx(PANEL_W)), Math.round(remToPx(PANEL_H))];
+    return [Math.round(remToPx(PANEL_W * zoom())), Math.round(remToPx(PANEL_H * zoom()))];
 }
 
 function applyViewSize() {
@@ -1220,14 +1230,15 @@ function applyViewSize() {
 // keeps at least a part of the title bar on the screen
 function clampPos(p) {
     const c = clientRem();
-    return { x: Math.round(Math.max(120 - PANEL_W, Math.min(c.w - 120, p.x))), y: Math.round(Math.max(0, Math.min(c.h - 35, p.y))) };
+    return { x: Math.round(Math.max(120 - PANEL_W * zoom(), Math.min(c.w - 120, p.x))), y: Math.round(Math.max(0, Math.min(c.h - 35, p.y))) };
 }
 
 function initPos() {
     if (pos) return;
     const saved = data.pos;
+    zoomWish = Number((data.settings || {}).zoom) || 1;
     const c = clientRem();
-    pos = clampPos(saved && saved.length === 2 ? { x: saved[0], y: saved[1] } : { x: (c.w - PANEL_W) / 2, y: (c.h - PANEL_H) / 2 });
+    pos = clampPos(saved && saved.length === 2 ? { x: saved[0], y: saved[1] } : { x: (c.w - PANEL_W * zoom()) / 2, y: (c.h - PANEL_H * zoom()) / 2 });
 }
 
 function placePanel() {
@@ -1236,7 +1247,7 @@ function placePanel() {
     panel.style.left = "0rem";
     panel.style.top = "0rem";
     // full mode: moved with transform (no new layout of the room while dragging, 0.8.5)
-    panel.style.transform = fullMode() ? "translate(" + pos.x + "rem, " + pos.y + "rem)" : "none";
+    panel.style.transform = (fullMode() ? "translate(" + pos.x + "rem, " + pos.y + "rem) " : "") + "scale(" + zoom() + ")";
     updateInputArea();
 }
 
@@ -1244,6 +1255,57 @@ function mouseRem() {
     const m = env(() => viewEnv.getMouseGlobalPositionRem(), null);
     return m ? { x: m.x, y: m.y } : null;
 }
+
+// Ecke unten rechts: ziehen = Groesse, Doppelklick = Originalgroesse
+document.addEventListener("mousedown", (e) => {
+    if (e.button !== 0 || !closest(e.target, "data-grip")) return;
+    e.preventDefault();
+    zdrag = { mx: e.clientX, my: e.clientY, z: zoom() };
+    env(() => viewEnv.setTrackMouseOnStage(true));
+    updateInputArea();
+});
+
+document.addEventListener("mousemove", (e) => {
+    if (!zdrag) return;
+    const grow = (pxToRem(e.clientX - zdrag.mx) / PANEL_W + pxToRem(e.clientY - zdrag.my) / PANEL_H) / 2;
+    zoomWish = Math.round((zdrag.z + grow) * 100) / 100;
+    if (Math.abs(zoomWish - 1) <= 0.02) zoomWish = 1; // rastet bei der Originalgroesse ein
+    zoomWish = zoom();
+    // Panel-Modus: das kleine Fenster waechst erst beim Loslassen mit
+    if (fullMode() && !moveFrame)
+        moveFrame = requestAnimationFrame(() => {
+            moveFrame = 0;
+            placePanel();
+        });
+});
+
+function saveZoom() {
+    if (!fullMode()) applyViewSize();
+    else {
+        // ganz ins Bild schieben, sonst laege die Ecke zum Ziehen ausserhalb
+        const c = clientRem();
+        const old = pos;
+        pos = { x: Math.max(0, Math.min(pos.x, Math.floor(c.w - PANEL_W * zoom()))), y: Math.max(0, Math.min(pos.y, Math.floor(c.h - PANEL_H * zoom()))) };
+        if (pos.x !== old.x || pos.y !== old.y) send({ action: "savePos", x: pos.x, y: pos.y });
+    }
+    placePanel();
+    send({ action: "saveZoom", zoom: zoomWish });
+}
+
+document.addEventListener("mouseup", (e) => {
+    if (!zdrag || e.button !== 0) return;
+    const moved = zoom() !== zdrag.z;
+    zdrag = null;
+    env(() => viewEnv.setTrackMouseOnStage(false));
+    updateInputArea();
+    if (moved) saveZoom();
+});
+
+document.addEventListener("dblclick", (e) => {
+    if (!closest(e.target, "data-grip") || zoomWish === 1) return;
+    zoomWish = 1;
+    saveZoom();
+});
 
 document.addEventListener("mousedown", (e) => {
     if (e.button !== 0 || !closest(e.target, "data-drag") || closest(e.target, "data-act")) return;
@@ -1313,7 +1375,7 @@ function updateInputArea() {
     try {
         const s = viewEnv.getScale();
         let x = 0, y = 0, w = 1, h = 1; // passive (a WG window is up): nothing of ours takes the mouse
-        if (wdrag || drag) {
+        if (wdrag || drag || zdrag) {
             // while dragging the whole screen is ours, else a fast mouse leaves the area and is lost
             const c = viewEnv.getClientSizePx();
             w = c.width; h = c.height;
@@ -1321,7 +1383,7 @@ function updateInputArea() {
             // aus Position und fester Groesse statt aus getBoundingClientRect: nach einem Neubau ist
             // das Layout noch leer, und die Einheit waere bei UI-Skalierung ungleich 1 unklar
             if (!pos) return;
-            x = pos.x * s; y = pos.y * s; w = PANEL_W * s; h = PANEL_H * s;
+            x = pos.x * s; y = pos.y * s; w = PANEL_W * zoom() * s; h = PANEL_H * zoom() * s;
         }
         // Das Spiel hat beim ersten Oeffnen noch keine Bildschirmgroesse und lehnt die Flaeche dann ab
         // (Garage waere tot): im naechsten Frame noch einmal, aber nicht endlos
@@ -1566,6 +1628,7 @@ function buildLayout() {
     root.innerHTML = `
         <div id="panel" class="win">
             ${hole("titlebar")}${hole("header")}${hole("dirrow")}<div class="body">${body}${hole("cover")}</div>${hole("footer")}${hole("popup")}
+            <div class="grip" data-grip="1" data-tip="${esc(L("Ziehen: Größe ändern · Doppelklick: Originalgröße", "Drag: resize · Double click: original size"))}"></div>
         </div>
         <div id="tip" class="tip"></div>`;
     Object.keys(parts).forEach((name) => delete parts[name]);
@@ -1705,12 +1768,12 @@ document.addEventListener("mousedown", (e) => {
     e.preventDefault();
     e.stopPropagation();
     const thumb = bar.firstElementChild;
-    if (e.target !== thumb) scrollFromThumb(bar, e.clientY - bar.getBoundingClientRect().top - thumb.clientHeight / 2);
+    if (e.target !== thumb) scrollFromThumb(bar, (e.clientY - bar.getBoundingClientRect().top) / zoom() - thumb.clientHeight / 2);
     sbarDrag = { bar: bar, y: e.clientY, top: thumb.offsetTop };
 });
 
 document.addEventListener("mousemove", (e) => {
-    if (sbarDrag) scrollFromThumb(sbarDrag.bar, sbarDrag.top + e.clientY - sbarDrag.y);
+    if (sbarDrag) scrollFromThumb(sbarDrag.bar, sbarDrag.top + (e.clientY - sbarDrag.y) / zoom());
 });
 
 document.addEventListener("mouseup", () => {
@@ -1733,7 +1796,7 @@ function markHover() {
 }
 
 document.addEventListener("mousemove", (e) => {
-    if (wdrag) return;
+    if (wdrag || zdrag) return;
     const row = closest(e.target, "data-user");
     const id = row ? row.getAttribute("data-user") : "";
     if (id === ui.hoverRow) return;
@@ -1845,6 +1908,7 @@ function dragGhost(show, e, name) {
     // beside the cursor, so the slot under the cursor gets the mouse events
     g.style.left = e.clientX + 14 + "px";
     g.style.top = e.clientY + 10 + "px";
+    g.style.transform = `scale(${zoom()})`;
 }
 
 function endDrag() {
@@ -1913,7 +1977,7 @@ let tipPos = ["0px", "0px"];
 // data-wgtip: WG shows its own tooltip (Python, BackportTooltipWindow); "swords" or building index 0-5
 let wgTipTarget = "";
 document.addEventListener("mousemove", (e) => {
-    if (wdrag) return;
+    if (wdrag || zdrag) return;
     const wg = closest(e.target, "data-wgtip");
     const v = wg ? wg.getAttribute("data-wgtip") : "";
     if (v !== wgTipTarget) {
@@ -1937,8 +2001,9 @@ document.addEventListener("mousemove", (e) => {
     if (tipRaw) {
         const w = document.body.offsetWidth || 1013;
         const h = document.body.offsetHeight || 653;
-        const tw = tip.offsetWidth || 260;
-        const th = tip.offsetHeight || 60;
+        const tw = (tip.offsetWidth || 260) * zoom();
+        const th = (tip.offsetHeight || 60) * zoom();
+        tip.style.transform = `scale(${zoom()})`;
         tip.style.left = Math.min(e.clientX + 14, w - tw - 4) + "px";
         tip.style.top = (e.clientY + 18 + th > h ? e.clientY - th - 8 : e.clientY + 18) + "px";
         tipPos = [tip.style.left, tip.style.top];

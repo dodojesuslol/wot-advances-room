@@ -53,7 +53,13 @@ body {
     flex-direction: column;
     background-color: $bg;
     border: 1rem solid $line;
+    box-sizing: border-box;
+    transform-origin: 0 0; /* Groesse aendern: app.js placePanel */
 }
+/* Griff unten rechts: Groesse ziehen */
+.grip { position: absolute; right: 0; bottom: 0; width: 20rem; height: 20rem; cursor: pointer; }
+.grip::before { content: ""; position: absolute; right: 3rem; bottom: 3rem; width: 0; height: 0; border-bottom: 12rem solid $dim; border-left: 12rem solid transparent; }
+.grip:hover::before { border-bottom-color: $on; }
 .win.passive { visibility: hidden; }
 .nopart { display: none; }
 
@@ -329,11 +335,11 @@ body {
 .col.cc-rating { flex-shrink: 0; text-align: right; }
 
 /* Fusszeile */
-.footer { height: 22rem; flex-shrink: 0; display: flex; align-items: center; padding: 0 12rem; border-top: 1rem solid $line; background-color: $panel; font-size: 11rem; white-space: nowrap; }
+.footer { height: 22rem; flex-shrink: 0; display: flex; align-items: center; padding: 0 24rem 0 12rem; border-top: 1rem solid $line; background-color: $panel; font-size: 11rem; white-space: nowrap; }
 .comment { overflow: hidden; text-overflow: ellipsis; }
 
 /* Tooltip */
-.tip { display: none; position: absolute; max-width: 280rem; padding: 6rem 8rem; background-color: $bg; border: 1rem solid $dim; pointer-events: none; }
+.tip { display: none; position: absolute; transform-origin: 0 0; max-width: 280rem; padding: 6rem 8rem; background-color: $bg; border: 1rem solid $dim; pointer-events: none; }
 .thead { color: $on; font-weight: bold; margin-bottom: 4rem; }
 .tbody { color: $dim; font-size: 11rem; }
 
@@ -347,7 +353,7 @@ body {
 
 /* Kommandant zieht einen Spieler */
 .panel.cands.dropout { border: 1rem dashed $on; background-color: $hover; }
-.dragghost { position: absolute; padding: 4rem 8rem; background-color: $on; color: $onText; pointer-events: none; }
+.dragghost { position: absolute; transform-origin: 0 0; padding: 4rem 8rem; background-color: $on; color: $onText; pointer-events: none; }
 
 /* eingefrorener Panzer: Symbol und Freigabe-Knopf am Ende der Panzerspalte */
 .frzicon { width: 16rem; height: 16rem; margin-left: auto; padding-left: 6rem; flex-shrink: 0; background-image: url(img://gui/maps/icons/ez_room/frozen/broken.png); background-size: 16rem 16rem; background-repeat: no-repeat; background-position: right center; }
