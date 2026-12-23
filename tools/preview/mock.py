@@ -26,7 +26,7 @@ for i in range(15):
 data = {'version': '0.7.0', 'lang': lang, 'dev': True, 'title': u'Vorstoß', 'me': {'dbID': 100, 'isCommander': True},
         'room': {'mapID': 5, 'mapName': 'Prokhorovka', 'headerDescr': '<font color="#8c8c7c">Stufe X · 15 Spieler</font>',
                  'mineClanName': '[CLAN]', 'enemyClanName': '[ENEMY]', 'waitForBattleDescr': ''},
-        'mapIcon': 'img://gui/maps/icons/map/stats/05_prohorovka.png',
+        'mapIcon': 'img://gui/maps/icons/map/05_prohorovka.png',
         'slots': slots,
         'candidates': [{'dbID': 900 + i, 'userName': n, 'rating': '6 812', 'colors': [13347959]} for i, n in enumerate(['Reservist_1', 'Late_Joiner', 'Tank_Enjoyer'])],
         'tableHeader': [{'label': u'Team: 11/15 (<img src="x"/> 1 / 3)'}],
