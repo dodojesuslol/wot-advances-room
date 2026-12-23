@@ -23,7 +23,8 @@ folder into the WoT folder (raw data view, F5 reload of the UI from `mods\config
 
 ## Features
 
-- Own window (1038 x 707): drag the title bar to move it (position is saved), minimize into the
+- Own window (1038 x 707): drag the title bar to move it (position is saved), drag the bottom right
+  corner to resize it (70-200 %, double click = original size), minimize into the
   chat bar like WG's room, X = leave the room (with WG's confirmation); the garage around it
   stays usable
 - Team table: sortable columns (clan, name, rating, tank), WG's status lamps, commander cap,
@@ -37,7 +38,7 @@ folder into the WoT folder (raw data view, F5 reload of the UI from `mods\config
   slot, drag = that slot, drag a member back out
 - Header: WG's direction graphic (also while the unit is in battle) with WG's own tooltips,
   timer with alert colour, reserves, division info tooltip, back link
-- Pick a tank in the garage carousel = it goes into your slot (not while Ready; a tank the room does not allow is ignored)
+- Pick a tank in the garage carousel = it goes into your slot; a message says why if a tank cannot be set
 - Ready button with WG's cooldown after a click
 - Map: square minimap with grid, bases of the current battle (WG's markers), commander markings
   for everyone (WG's MinimapGrid), dice for a random map; skirmishes have no map (more room for
