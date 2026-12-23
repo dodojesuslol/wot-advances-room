@@ -2,6 +2,8 @@
 #        python3 build.py --dev  -> dist/dev/EZ_ROOM_<ver>.wotmod  (with them, for the own PC)
 # .py files under src/res are compiled with python2.7 and shipped as .pyc only.
 import os, re, subprocess, sys, zipfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
+from palette import resolvePalette
 DEV = '--dev' in sys.argv
 # only used by the dev test room (WG replica background), left out of release builds
 DEV_ONLY = ('res/gui/maps/icons/ez_room/wgfake/',)
@@ -31,5 +33,8 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_STORED) as z:
     for d in sorted(dirs):
         z.writestr(zipfile.ZipInfo(d), b'')
     for full, rel in files:
-        z.write(full, rel)
+        if rel.endswith('/style.css'):
+            z.writestr(rel, resolvePalette(open(full, encoding='utf-8').read()))
+        else:
+            z.write(full, rel)
 print(out)

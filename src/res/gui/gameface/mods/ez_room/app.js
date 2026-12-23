@@ -28,7 +28,7 @@ const TR = {
         "Battles": "Bitwy", "Wins": "Wygrane", "Victories": "Zwycięstwa", "Total": "Łącznie", "Session in this room": "Sesja w tym pokoju", "Avg. battle time": "Śr. czas bitwy",
         "Cancel": "Anuluj", "WG room": "Pokój WG",
         "Take {0} away": "Odbierz: {0}", "Give {0}": "Przydziel: {0}", "{0} players with this tank": "{0} graczy z tym czołgiem",
-        "Show all": "Pokaż wszystkie", "Artillery strike": "Ostrzał artyleryjski", "Drop onto a green slot (Esc = cancel)": "Upuść na zielone miejsce (Esc = anuluj)",
+        "Show all": "Pokaż wszystkie", "Artillery strike": "Ostrzał artyleryjski", "Drop onto a highlighted slot (Esc = cancel)": "Upuść na zaznaczone miejsce (Esc = anuluj)",
         "Kick from the room": "Wyrzuć z pokoju", "Ready!": "Gotowy!", "Chat channel": "Kanał czatu", "Clan": "Klan", "Invite": "Zaproś",
         "Remove": "Usuń", "Free slot": "Wolne miejsce", "Volunteers": "Ochotnicy", "Closed": "Zamknięte", "Inspiration": "Inspiracja",
         "Map": "Mapa", "No reserves": "Brak rezerw", "No tank": "Brak czołgu", "Click: copy link": "Kliknij: kopiuj link",
@@ -44,7 +44,7 @@ const TR = {
         "Battles": "Bitvy", "Wins": "Výhry", "Victories": "Vítězství", "Total": "Celkem", "Session in this room": "Relace v této místnosti", "Avg. battle time": "Prům. délka bitvy",
         "Cancel": "Zrušit", "WG room": "Místnost WG",
         "Take {0} away": "Odebrat: {0}", "Give {0}": "Přidělit: {0}", "{0} players with this tank": "{0} hráčů s tímto tankem",
-        "Show all": "Zobrazit vše", "Artillery strike": "Dělostřelecký úder", "Drop onto a green slot (Esc = cancel)": "Přetáhněte na zelené místo (Esc = zrušit)",
+        "Show all": "Zobrazit vše", "Artillery strike": "Dělostřelecký úder", "Drop onto a highlighted slot (Esc = cancel)": "Přetáhněte na zvýrazněné místo (Esc = zrušit)",
         "Kick from the room": "Vyhodit z místnosti", "Ready!": "Připraven!", "Chat channel": "Kanál chatu", "Clan": "Klan", "Invite": "Pozvat",
         "Remove": "Odebrat", "Free slot": "Volné místo", "Volunteers": "Dobrovolníci", "Closed": "Zavřeno", "Inspiration": "Inspirace",
         "Map": "Mapa", "No reserves": "Žádné zálohy", "No tank": "Žádný tank", "Click: copy link": "Klik: zkopírovat odkaz",
@@ -60,7 +60,7 @@ const TR = {
         "Battles": "Batailles", "Wins": "Victoires", "Victories": "Victoires", "Total": "Total", "Session in this room": "Session dans ce salon", "Avg. battle time": "Durée moy. de bataille",
         "Cancel": "Annuler", "WG room": "Salon WG",
         "Take {0} away": "Retirer : {0}", "Give {0}": "Attribuer : {0}", "{0} players with this tank": "{0} joueurs avec ce char",
-        "Show all": "Tout afficher", "Artillery strike": "Frappe d'artillerie", "Drop onto a green slot (Esc = cancel)": "Déposer sur une place verte (Échap = annuler)",
+        "Show all": "Tout afficher", "Artillery strike": "Frappe d'artillerie", "Drop onto a highlighted slot (Esc = cancel)": "Déposer sur une place marquée (Échap = annuler)",
         "Kick from the room": "Exclure du salon", "Ready!": "Prêt !", "Chat channel": "Canal de discussion", "Clan": "Clan", "Invite": "Inviter",
         "Remove": "Retirer", "Free slot": "Place libre", "Volunteers": "Volontaires", "Closed": "Fermé", "Inspiration": "Inspiration",
         "Map": "Carte", "No reserves": "Aucune réserve", "No tank": "Aucun char", "Click: copy link": "Clic : copier le lien",
@@ -76,7 +76,7 @@ const TR = {
         "Battles": "Batallas", "Wins": "Victorias", "Victories": "Victorias", "Total": "Total", "Session in this room": "Sesión en esta sala", "Avg. battle time": "Duración media",
         "Cancel": "Cancelar", "WG room": "Sala WG",
         "Take {0} away": "Quitar: {0}", "Give {0}": "Asignar: {0}", "{0} players with this tank": "{0} jugadores con este tanque",
-        "Show all": "Mostrar todo", "Artillery strike": "Ataque de artillería", "Drop onto a green slot (Esc = cancel)": "Soltar en un puesto verde (Esc = cancelar)",
+        "Show all": "Mostrar todo", "Artillery strike": "Ataque de artillería", "Drop onto a highlighted slot (Esc = cancel)": "Soltar en un puesto marcado (Esc = cancelar)",
         "Kick from the room": "Expulsar de la sala", "Ready!": "¡Listo!", "Chat channel": "Canal de chat", "Clan": "Clan", "Invite": "Invitar",
         "Remove": "Quitar", "Free slot": "Puesto libre", "Volunteers": "Voluntarios", "Closed": "Cerrado", "Inspiration": "Inspiración",
         "Map": "Mapa", "No reserves": "Sin reservas", "No tank": "Sin tanque", "Click: copy link": "Clic: copiar enlace",
@@ -92,7 +92,7 @@ const TR = {
         "Battles": "Battaglie", "Wins": "Vittorie", "Victories": "Vittorie", "Total": "Totale", "Session in this room": "Sessione in questa stanza", "Avg. battle time": "Durata media",
         "Cancel": "Annulla", "WG room": "Stanza WG",
         "Take {0} away": "Revoca: {0}", "Give {0}": "Assegna: {0}", "{0} players with this tank": "{0} giocatori con questo carro",
-        "Show all": "Mostra tutti", "Artillery strike": "Attacco d'artiglieria", "Drop onto a green slot (Esc = cancel)": "Rilascia su un posto verde (Esc = annulla)",
+        "Show all": "Mostra tutti", "Artillery strike": "Attacco d'artiglieria", "Drop onto a highlighted slot (Esc = cancel)": "Rilascia su un posto evidenziato (Esc = annulla)",
         "Kick from the room": "Espelli dalla stanza", "Ready!": "Pronto!", "Chat channel": "Canale chat", "Clan": "Clan", "Invite": "Invita",
         "Remove": "Rimuovi", "Free slot": "Posto libero", "Volunteers": "Volontari", "Closed": "Chiuso", "Inspiration": "Ispirazione",
         "Map": "Mappa", "No reserves": "Nessuna riserva", "No tank": "Nessun carro", "Click: copy link": "Clic: copia link",
@@ -108,7 +108,7 @@ const TR = {
         "Battles": "Savaşlar", "Wins": "Galibiyet", "Victories": "Zaferler", "Total": "Toplam", "Session in this room": "Bu odadaki oturum", "Avg. battle time": "Ort. savaş süresi",
         "Cancel": "İptal", "WG room": "WG odası",
         "Take {0} away": "Geri al: {0}", "Give {0}": "Ver: {0}", "{0} players with this tank": "Bu tankla {0} oyuncu",
-        "Show all": "Tümünü göster", "Artillery strike": "Topçu saldırısı", "Drop onto a green slot (Esc = cancel)": "Yeşil bir yere bırak (Esc = iptal)",
+        "Show all": "Tümünü göster", "Artillery strike": "Topçu saldırısı", "Drop onto a highlighted slot (Esc = cancel)": "İşaretli bir yere bırak (Esc = iptal)",
         "Kick from the room": "Odadan at", "Ready!": "Hazır!", "Chat channel": "Sohbet kanalı", "Clan": "Klan", "Invite": "Davet et",
         "Remove": "Kaldır", "Free slot": "Boş yer", "Volunteers": "Gönüllüler", "Closed": "Kapalı", "Inspiration": "İlham",
         "Map": "Harita", "No reserves": "Yedek yok", "No tank": "Tank yok", "Click: copy link": "Tıkla: bağlantıyı kopyala",
@@ -124,7 +124,7 @@ const TR = {
         "Battles": "Бои", "Wins": "Победы", "Victories": "Победы", "Total": "Всего", "Session in this room": "Сессия в этой комнате", "Avg. battle time": "Ср. длительность боя",
         "Cancel": "Отмена", "WG room": "Комната WG",
         "Take {0} away": "Забрать: {0}", "Give {0}": "Назначить: {0}", "{0} players with this tank": "Игроков с этим танком: {0}",
-        "Show all": "Показать все", "Artillery strike": "Артиллерийский удар", "Drop onto a green slot (Esc = cancel)": "Перетащите на зелёный слот (Esc = отмена)",
+        "Show all": "Показать все", "Artillery strike": "Артиллерийский удар", "Drop onto a highlighted slot (Esc = cancel)": "Перетащите на отмеченный слот (Esc = отмена)",
         "Kick from the room": "Исключить из комнаты", "Ready!": "Готов!", "Chat channel": "Канал чата", "Clan": "Клан", "Invite": "Пригласить",
         "Remove": "Убрать", "Free slot": "Свободный слот", "Volunteers": "Добровольцы", "Closed": "Закрыто", "Inspiration": "Вдохновение",
         "Map": "Карта", "No reserves": "Нет резервов", "No tank": "Нет танка", "Click: copy link": "Клик: копировать ссылку",
@@ -180,11 +180,6 @@ function img(path) {
     return path;
 }
 
-function color(c) {
-    if (typeof c !== "number") return "";
-    return "#" + ("000000" + c.toString(16)).slice(-6);
-}
-
 function me() {
     return data.me || {};
 }
@@ -211,6 +206,22 @@ function badge(p) {
     return b && b.icon ? `<div class="badge" style="background-image:url(${img(b.icon)})"></div>` : "";
 }
 
+// Freund / ignoriert: frueher nur an WGs Namensfarbe zu sehen, jetzt als Zeichen (player VO tags)
+function relation(p) {
+    const tags = (p && p.tags) || [];
+    if (tags.indexOf("ignored") >= 0 || tags.indexOf("tmp_ignored") >= 0) return "ignored";
+    return tags.indexOf("friend") >= 0 ? "friend" : "";
+}
+function friendMark(p) {
+    return relation(p) === "friend" ? `<div class="friend" data-tip="${esc(L("Freund", "Friend"))}"></div>` : "";
+}
+function nameClass(p) {
+    return relation(p) === "ignored" ? "ignored" : "";
+}
+function nameTip(p) {
+    return relation(p) === "ignored" ? `data-tip="${esc(L("Ignoriert", "Ignored"))}"` : "";
+}
+
 // WG's voice chat: player is speaking right now (data.speaking = dbIDs, live from Python)
 function speaking(dbID) {
     return (data.speaking || []).indexOf(dbID) >= 0;
@@ -235,7 +246,7 @@ function renderHeader() {
         center = `
             <div class="vs">
                 <div class="clan mine ${ready[0] ? "ready" : ""}">${esc(mine)}</div>
-                <div class="timer" id="timer">${esc(timerText())}</div>
+                <div class="timer" id="timer"></div>
                 <div class="clan enemy ${ready[1] ? "ready" : ""}">${esc(enemy)}</div>
             </div>`;
     } else if (wait) {
@@ -249,18 +260,27 @@ function renderHeader() {
                 ${data.back && data.back.label ? `<div class="back" data-act="back" data-tip="${esc(data.back.tip)}">‹ ${esc(data.back.label)}</div>` : ""}
             </div>
             <div class="center">${center}</div>
-            ${showDir ? `<div class="hcenter"><div class="timer" id="timer">${esc(timerText())}</div></div>` : ""}
+            ${showDir ? `<div class="hcenter"><div class="timer" id="timer"></div></div>` : ""}
             ${renderReserves()}
             ${data.dev ? `<div class="tools">${data.testRoom ? `<div class="btn ghost" data-act="testBack">${L("Zurück aus Gefecht", "Back from battle")}</div><div class="btn ghost" data-act="testPrestige">${L("Elitestufe + zurück", "Elite level + back")}</div>` : ""}<div class="btn ghost" data-act="raw">${ui.raw ? L("Raum", "Room") : L("Rohdaten", "Raw data")}</div></div>` : ""}
-        </div>
-        ${showDir ? `
+        </div>`;
+}
+
+function renderDirections() {
+    const room = data.room || {};
+    const ready = data.readyStatus || [];
+    const mine = txt(room.mineClanName);
+    const enemy = txt(room.enemyClanName);
+    const dir = data.direction && data.direction[0];
+    if (!dir) return "";
+    return `
         <div class="dirrow">
             <div class="clan mine ${ready[0] ? "ready" : ""}">${esc(mine)}</div>
             ${data.readyDirections === false
                 ? `<div class="dirimg dirwait">${L("Richtungen werden ermittelt …", "Determining directions …")}</div>`
                 : `<div class="dirimg" style="background-image:url(img://gui/maps/icons/ez_room/direction/${esc(dir)}.png)">${renderDirectTips(dir)}</div>`}
             <div class="clan enemy ${ready[1] ? "ready" : ""}">${esc(enemy)}</div>
-        </div>` : ""}`;
+        </div>`;
 }
 
 // WG's tooltips on the direction graphic (ConnectedDirects.as): hover zones over the 6 buildings
@@ -393,14 +413,13 @@ function renderCandidates() {
                   if (p.headerText) return `<div class="cgroup">${esc(txt(p.headerText))}</div>`;
                   if (!p.dbID) return "";
                   const own = p.dbID === me;
-                  const c = own ? "" : color((p.colors || [])[0]);
                   const pick = isCommander() && rally().canAssignToSlot;
                   return `
                     <div data-user="${p.dbID}" class="cand ${p.isOffline ? "offline" : ""} ${own ? "own" : ""} ${pick ? "pickable" : ""} ${ui.selCand === p.dbID ? "sel" : ""}" ${pick ? `data-cand="${p.dbID}" data-tip="${esc(L("Klick: nächster freier Platz · Ziehen: auf einen Platz", "Click: next free slot · Drag: onto a slot"))}"` : ""}>
                         ${p.isInvite ? `<div class="inv"></div>` : ""}
                         ${p.statusIcon ? `<div class="ustatus" style="background-image:url(${img(p.statusIcon)})"></div>` : ""}
-                        ${badge(p)}
-                        <div class="name ${speaking(p.dbID) ? "speak" : ""}" ${c ? `style="color:${c}"` : ""}>${esc(p.userName || p.fullName)}</div>
+                        ${friendMark(p)}${badge(p)}
+                        <div class="name ${nameClass(p)} ${speaking(p.dbID) ? "speak" : ""}" ${nameTip(p)}>${esc(p.userName || p.fullName)}</div>
                         <div class="rating">${esc(p.rating || "")}</div>
                         ${isCommander() && !own ? `<div class="acts">${kickButton(p.dbID)}</div>` : ""}
                     </div>`;
@@ -456,12 +475,12 @@ function renderRoomActions() {
 function slotStatus(slot) {
     const p = slot.player;
     if (!p) return "";
-    // WG's IndicationOfStatus_UI frames (guiControlsLobby.swf): normal / ready / inBattle / locked
-    let frame = "normal";
+    // im Gefecht / gesperrt: WGs Symbol, sonst Kaestchen (leer = nicht bereit, Haken = bereit)
+    let frame = "";
     if (slot.playerStatus === STATUS.BATTLE) frame = "inBattle";
     else if (slot.playerStatus === STATUS.LOCKED) frame = "locked";
-    else if (slot.playerStatus === STATUS.READY || p.readyState) frame = "ready";
-    return `<div class="sicon" style="background-image:url(img://gui/maps/icons/ez_room/status/${frame}.png)"></div>`;
+    if (frame) return `<div class="sicon" style="background-image:url(img://gui/maps/icons/ez_room/status/${frame}.png)"></div>`;
+    return slot.playerStatus === STATUS.READY || p.readyState ? `<div class="sbox yes"><div class="tick"></div></div>` : `<div class="sbox"></div>`;
 }
 
 function renderSlot(slot, idx, tankCount, tankId) {
@@ -496,13 +515,12 @@ function renderSlot(slot, idx, tankCount, tankId) {
     let who;
     if (p) {
         const own = p.dbID === me;
-        const c = own ? "" : color((p.colors || [])[0]);
         who = `
             <div class="clan">${esc(p.clanAbbrev ? "[" + p.clanAbbrev + "]" : "")}</div>
             <div class="who">
                 ${p.isCommander ? `<div class="crown" data-tip="${esc(L("Kommandant", "Commander"))}"></div>` : ""}
-                ${badge(p)}
-                <div class="name ${own ? "own" : ""} ${p.isOffline ? "offline" : ""} ${speaking(p.dbID) ? "speak" : ""}" ${c ? `style="color:${c}"` : ""}>${esc(p.userName || p.fullName)}</div>
+                ${friendMark(p)}${badge(p)}
+                <div class="name ${own ? "own" : ""} ${nameClass(p)} ${p.isOffline ? "offline" : ""} ${speaking(p.dbID) ? "speak" : ""}" ${nameTip(p)}>${esc(p.userName || p.fullName)}</div>
                 ${slot.isLegionaries ? `<div class="tag leg">${L("Legionär", "Legionnaire")}</div>` : ""}
             </div>`;
     } else {
@@ -613,21 +631,15 @@ function renderClassCount(slots) {
     return `<span class="ccounts">${items}<span class="ccount ctotal">${total}</span></span>`;
 }
 
-function renderTeam() {
-    const slots = data.slots || [];
+function renderTeamTitle() {
     const header = (data.tableHeader || [])[0];
     const vt = data.vehiclesTitle;
     return `
-        <div class="panel team">
-            <div class="ptitle">
-                ${esc(txt(header && header.label) || L("Team", "Team"))}
-                ${renderClassCount(slots)}
-                <span class="grow"></span>
-                ${vt ? `<span class="muted">${esc(txt(vt[0]))}</span>` : ""}
-            </div>
-            ${renderColumns()}
-            <div class="slots" data-scroll="60">${renderSlots()}</div>
-            ${renderReadyBar()}
+        <div class="ptitle">
+            ${esc(txt(header && header.label) || L("Team", "Team"))}
+            ${renderClassCount(data.slots || [])}
+            <span class="grow"></span>
+            ${vt ? `<span class="muted">${esc(txt(vt[0]))}</span>` : ""}
         </div>`;
 }
 
@@ -723,18 +735,39 @@ function setReadyCoolDown(seconds) {
     }, seconds * 1000 + 20);
 }
 
+// Meldungen zum Panzerwechsel (code von impl.py _say); {0} = Panzer, {1} = Zusatz
+const TANK_TEXTS = {
+    wait: ["{0} wird gesetzt …", "Setting {0} …"],
+    saved: ["{0} gemerkt, kommt beim Einsteigen in einen Platz", "{0} saved, it is set when you take a slot"],
+    ready: ["{0} nicht gesetzt: Du bist „Bereit“. Erst „Bereit“ zurücknehmen.", "{0} not set: you are \u201cReady\u201d. Undo \u201cReady\u201d first."],
+    frozen: ["{0} nicht gesetzt: Der Raum ist gerade gesperrt (Countdown, Suche oder Gefecht)", "{0} not set: the room is locked right now (countdown, search or battle)"],
+    level: ["{0} nicht gesetzt: falsche Stufe, erlaubt ist {1}", "{0} not set: wrong tier, allowed is {1}"],
+    filter: ["{0} nicht gesetzt: auf deinem Platz nicht erlaubt", "{0} not set: not allowed in your slot"],
+    battle: ["{0} nicht gesetzt: Der Panzer ist noch im Gefecht", "{0} not set: the tank is still in battle"],
+    broken: ["{0} nicht gesetzt: Der Panzer muss repariert werden", "{0} not set: the tank needs repairs"],
+    locked: ["{0} nicht gesetzt: Der Panzer ist gesperrt", "{0} not set: the tank is locked"],
+    refused: ["{0} nicht gesetzt: vom Server abgelehnt", "{0} not set: refused by the server"],
+    timeout: ["{0}: keine Bestätigung vom Server, bitte noch einmal klicken", "{0}: no confirmation from the server, please click again"],
+};
+function tankText(m) {
+    const t = TANK_TEXTS[m.code] || TANK_TEXTS.refused;
+    return L(t[0], t[1]).replace("{0}", m.tank || "").replace("{1}", m.arg || "");
+}
+
 function renderReadyBar() {
     const ab = Object.assign({}, data.actionButton || {});
+    const message = data.tankMessage;
+    const error = !!message && message.code !== "wait" && message.code !== "saved";
     if (Date.now() < readyCdEnd) ab.isEnabled = false;
     const state = txt(ab.stateString);
-    const hint = ui.selCand ? L("Auf einen grünen Platz ziehen (Esc = abbrechen)", "Drop onto a green slot (Esc = cancel)") : state;
+    const hint = ui.selCand ? L("Auf einen markierten Platz ziehen (Esc = abbrechen)", "Drop onto a highlighted slot (Esc = cancel)") : state;
     const label = txt(ab.label) || L("Bereit!", "Ready!");
     return `
         <div class="readybar">
-            <div class="state ${ui.selCand ? "hint" : ""}">${esc(hint)}</div>
+            <div class="state ${ui.selCand || (message && !error) ? "hint" : error ? "error" : ""}">${esc(ui.selCand || !message ? hint : (error ? "! " : "") + tankText(message))}</div>
             <div class="btn readybtn ${ab.isEnabled ? "" : "off"} ${ab.isReady ? "unready" : "ready"}" ${ab.isEnabled ? `data-act="ready"` : ""} data-tip="${esc(ab.toolTipData || "")}">${esc(label)}</div>
             ${isCommander() ? "" : `<div class="autoready ${data.autoReady ? "on" : ""}" data-act="autoReady" data-tip="${esc(L("Kommst du aus einem Gefecht zurück, versucht EZ ROOM bis zu 30 Sekunden lang alle 2 Sekunden, dich auf „Bereit“ zu setzen, bis das Spiel „Bereit“ meldet (nur dein eigener Platz).", "When you come back from a battle, EZ ROOM tries every 2 seconds for up to 30 seconds to set you \u201cReady\u201d until the game reports Ready (only your own slot)."))}">
-                <div class="chk"><div class="dot"></div></div><div>${L("Nach dem Gefecht bereit", "Ready after battle")}</div>
+                <div class="chk">${data.autoReady ? `<div class="tick"></div>` : ""}</div><div>${L("Nach dem Gefecht bereit", "Ready after battle")}</div>
             </div>`}
         </div>`;
 }
@@ -785,6 +818,12 @@ function linkify(text) {
         .join("");
 }
 
+// Text direkt hinter einem <font ...>
+function textAfter(line, tag) {
+    const rest = String(line).slice(String(line).indexOf(tag) + tag.length);
+    return rest.slice(0, (rest + "<").indexOf("<"));
+}
+
 function chatHtml(line) {
     let out = "";
     let open = 0;
@@ -802,10 +841,11 @@ function chatHtml(line) {
             if (m && first) {
                 first = false;
                 const name = (/^<font\b[^>]*>([^<]*)<\/font>/i.exec(String(line).slice(String(line).indexOf(part))) || [])[1] || "";
-                out += `<span class="cname" data-chatname="${esc(name.replace(/&nbsp;/g, " ").trim())}" style="color:${m[1]}">`;
+                out += `<span class="cname" data-chatname="${esc(name.replace(/&nbsp;/g, " ").trim())}">`;
                 open++;
             } else if (m) {
-                out += `<span style="color:${m[1]}">`;
+                // WGs Uhrzeit ist der Teil, der nur aus "(hh:mm:ss)" besteht
+                out += /^\s*(?:&nbsp;)?\(?[\d:.\s]+\)?\s*$/.test(textAfter(line, part)) ? `<span class="ctime">` : "<span>";
                 open++;
             } else if (/^<font\b/i.test(part)) {
                 out += "<span>";
@@ -819,25 +859,24 @@ function chatHtml(line) {
     return out;
 }
 
-// the chat log element is kept over re-renders while its lines are the same: a new element lost
-// its scroll position in game on every room change (user 0.7.46)
-let chatLinesNext = null;
-let chatLinesShown = null;
+// Zeilen, die schon umgewandelt sind (WG schickt immer alle Zeilen, neu ist meist nur eine)
+let chatCache = {};
+let chatCacheKey = "";
 
-function renderChat() {
-    const chat = data.chat || {};
-    const lines = chat.lines || [];
+function renderChatLog() {
+    const cacheKey = data.lang + copiedLink;
+    const old = cacheKey === chatCacheKey ? chatCache : {};
+    chatCacheKey = cacheKey;
+    chatCache = {};
+    const lines = ((data.chat || {}).lines || []).map((l) => (chatCache[l] = old[l] || `<p class="cline" cohinline="true">${chatHtml(l)}</p>`));
+    return `<div class="chatlog" id="chatlog" data-scroll="40">${lines.join("")}</div>`;
+}
+
+function renderChatInput() {
     return `
-        <div class="panel chat">
-            <div class="ptitle chattitle">${L("Chat-Kanal", "Chat channel")}</div>
-            <div class="pwrap">
-                <div class="chatlog" id="chatlog" data-scroll="40">${(chatLinesNext = lines.map((l) => `<p class="cline" cohinline="true">${chatHtml(l)}</p>`).join(""))}</div>
-                ${scrollbar("chatlog")}
-            </div>
-            <div class="chatin">
-                <input id="chatinput" type="text" maxlength="512" ${chat.joined ? "" : `placeholder="${L("Nicht verbunden", "Not connected")}"`} />
-                <div class="sendbtn" data-act="chatSend"><div class="ret-v"></div><div class="ret-h"></div><div class="ret-tip"></div></div>
-            </div>
+        <div class="chatin">
+            <input id="chatinput" type="text" maxlength="512" ${(data.chat || {}).joined ? "" : `placeholder="${esc(L("Nicht verbunden", "Not connected"))}"`} />
+            <div class="sendbtn" data-act="chatSend"><div class="ret-v"></div><div class="ret-h"></div><div class="ret-tip"></div></div>
         </div>`;
 }
 
@@ -848,7 +887,6 @@ function sendChat() {
     if (!text) return;
     send({ action: "chatSend", text: text });
     input.value = "";
-    chatDraft = "";
     chatStick = true;
 }
 
@@ -918,20 +956,15 @@ function renderMapGrid() {
         </div>`;
 }
 
-function renderSide() {
+function renderMap() {
     const room = data.room || {};
-    const map = txt(room.mapName);
-    // skirmishes (isBattleType false = sortie, vo_converters) always get a random map: no minimap
-    // there, the chat takes the whole column; Advances keep the map
-    const showMap = room.isBattleType !== false;
+    // Scharmuetzel (isBattleType false) haben immer eine Zufallskarte: keine Minikarte, der Chat
+    // bekommt die ganze Spalte; Vorstoesse behalten die Karte
+    if (room.isBattleType === false) return "";
     return `
-        <div class="side">
-            ${showMap ? `
-            <div class="panel map">
-                <div class="ptitle">${esc(map || L("Karte", "Map"))}</div>
-                ${renderMapGrid()}
-            </div>` : ""}
-            ${renderChat()}
+        <div class="panel map">
+            <div class="ptitle">${esc(txt(room.mapName) || L("Karte", "Map"))}</div>
+            ${renderMapGrid()}
         </div>`;
 }
 
@@ -969,7 +1002,7 @@ function renderResetConfirm() {
                 <div class="waitbody" cohinline="true">${wgshText(t[P + "description_2"], { spareParts: er.reward })}</div>
                 <div class="resetbtns">
                     <div class="btn accent" data-act="eventResetCancel">${esc(t[P + "button_cancel"] || "")}</div>
-                    <div class="btn accent${er.busy ? " disabled" : ""}" data-act="eventResetConfirm">${esc(t[P + "button_confirm"] || "")}</div>
+                    <div class="btn accent${er.busy ? " disabled" : ""}" ${er.busy ? "" : `data-act="eventResetConfirm"`}>${esc(t[P + "button_confirm"] || "")}</div>
                 </div>
             </div>
         </div>`;
@@ -995,9 +1028,8 @@ function renderWaiting() {
         return `
         <div class="waitcover">
             <div class="waitbox search">
-                <div class="spinner"></div>
                 <div class="waittext">${esc(txt(s.label))}</div>
-                <div class="stimer" id="stimer">${esc(searchText())}</div>
+                <div class="stimer" id="stimer"></div>
                 ${s.canCancel ? `<div class="btn accent" data-act="searchCancel">${L("Abbrechen", "Cancel")}</div>` : ""}
             </div>
         </div>`;
@@ -1007,7 +1039,6 @@ function renderWaiting() {
     return `
         <div class="waitcover">
             <div class="waitbox">
-                <div class="spinner"></div>
                 <div class="waittext">${esc(txt(text))}</div>
             </div>
         </div>`;
@@ -1053,28 +1084,34 @@ function timerText() {
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
 }
 
-// last 10 s: alert colour like WG's AdvancedClanBattleTimer (colour from the timer VO's
-// alertHtmlFormatter); switches at once, no animation
+// letzte 10 s hervorgehoben, wie WGs AdvancedClanBattleTimer
 const TIMER_ALERT_SEC = 10;
-function fmtColor(f, fallback) {
-    const m = /color\s*=\s*['"]?(#[0-9a-fA-F]{6})/.exec(String(f || ""));
-    return m ? m[1] : fallback;
-}
-function updateTimer(el) {
-    if (!el) return;
-    const t = data.timer || {};
-    const left = timerLeft();
-    const alert = left >= 0 && left <= TIMER_ALERT_SEC;
-    el.textContent = timerText();
-    el.className = "timer" + (alert ? " alert" : "");
-    el.style.color = alert ? fmtColor(t.alertHtmlFormatter, "#ff7f00") : fmtColor(t.htmlFormatter, "#ffdd99");
+
+function setText(el, text) {
+    if (el && el.textContent !== text) el.textContent = text;
 }
 
-setInterval(() => {
-    updateTimer(document.getElementById("timer"));
-    const st = document.getElementById("stimer");
-    if (st) st.textContent = searchText();
-}, 500);
+function updateTimers() {
+    const el = document.getElementById("timer");
+    if (el) {
+        const left = timerLeft();
+        const cls = "timer" + (left >= 0 && left <= TIMER_ALERT_SEC ? " alert" : "");
+        if (el.className !== cls) el.className = cls;
+        setText(el, timerText());
+    }
+    setText(document.getElementById("stimer"), searchText());
+}
+
+// Takt nur, solange eine Uhr zu sehen ist
+let clock = 0;
+function runClock() {
+    const needed = !data.passive && ((!!data.timer && !!document.getElementById("timer")) || !!document.getElementById("stimer"));
+    if (needed && !clock) clock = setInterval(updateTimers, 500);
+    else if (!needed && clock) {
+        clearInterval(clock);
+        clock = 0;
+    }
+}
 
 // --- window: size, position, drag, hit test ---------------------------------------------------
 
@@ -1261,7 +1298,8 @@ document.addEventListener("mouseup", (e) => {
 // (x = pxToRem(px) * getScale()).
 let inputAreaKey = "";
 let inputAreaRetry = 0;
-let inputAreaWaitLogged = false;
+let inputAreaTries = 0;
+const INPUT_AREA_TRIES = 300; // etwa 5 s
 function updateInputArea() {
     if (!fullMode()) return;
     const panel = document.getElementById("panel");
@@ -1274,28 +1312,18 @@ function updateInputArea() {
             const c = viewEnv.getClientSizePx();
             w = c.width; h = c.height;
         } else if (!data.passive) {
-            const r = panel.getBoundingClientRect();
-            if (r.width >= 1 && r.height >= 1) {
-                x = r.left * s; y = r.top * s; w = r.width * s; h = r.height * s;
-            } else if (pos) {
-                // not laid out yet (right after a re-render, e.g. when a WG window closed): the
-                // panel sits at pos with its fixed size. Never keep the last area here, that can
-                // be the 1x1 of the passive mode (0.8.16: room dead after invites)
-                x = pos.x * s; y = pos.y * s; w = PANEL_W * s; h = PANEL_H * s;
-            } else return;
+            // aus Position und fester Groesse statt aus getBoundingClientRect: nach einem Neubau ist
+            // das Layout noch leer, und die Einheit waere bei UI-Skalierung ungleich 1 unklar
+            if (!pos) return;
+            x = pos.x * s; y = pos.y * s; w = PANEL_W * s; h = PANEL_H * s;
         }
-        const key = [x, y, w, h].map(Math.round).join(",");
-        if (key === inputAreaKey) return;
-        // first open after game start: the view has no size yet, the engine turns the area into
-        // negative paddings and rejects it (whole screen stays ours, garage dead). Retry next frame
-        // and only remember an area the view can hold
+        // Das Spiel hat beim ersten Oeffnen noch keine Bildschirmgroesse und lehnt die Flaeche dann ab
+        // (Garage waere tot): im naechsten Frame noch einmal, aber nicht endlos
         const c = viewEnv.getClientSizePx();
-        if (!c || c.width < 1 || c.height < 1 || x + w > c.width + 1 || y + h > c.height + 1) {
+        const tooSmall = !c || c.width < w || c.height < h;
+        if (tooSmall && (inputAreaTries < INPUT_AREA_TRIES || !c || c.width < 1 || c.height < 1)) {
             inputAreaKey = "";
-            if (!inputAreaWaitLogged) {
-                inputAreaWaitLogged = true;
-                send({ action: "log", msg: "inputArea: view not ready (" + (c ? c.width + "x" + c.height : "none") + "), waiting for " + key });
-            }
+            if (inputAreaTries++ === 0) send({ action: "log", msg: "inputArea: view not ready (" + (c ? c.width + "x" + c.height : "none") + ")" });
             if (!inputAreaRetry)
                 inputAreaRetry = requestAnimationFrame(() => {
                     inputAreaRetry = 0;
@@ -1303,6 +1331,17 @@ function updateInputArea() {
                 });
             return;
         }
+        inputAreaTries = 0;
+        // Raum ragt ueber den Bildschirmrand: nur den sichtbaren Teil nehmen (frueher hing hier eine
+        // Endlosschleife, und die Garage nahm keine Klicks mehr an)
+        const right = Math.min(c.width, x + w);
+        const bottom = Math.min(c.height, y + h);
+        x = Math.max(0, x);
+        y = Math.max(0, y);
+        w = right - x;
+        h = bottom - y;
+        const key = [x, y, w, h].map(Math.round).join(",");
+        if (key === inputAreaKey) return;
         inputAreaKey = key;
         viewEnv.setInputArea(x, y, w, h);
     } catch (e) {
@@ -1312,8 +1351,6 @@ function updateInputArea() {
 
 // --- render ----------------------------------------------------------------------
 
-let chatDraft = "";
-let chatFocus = false;
 let chatStick = true; // keep the chat scrolled to the newest line
 
 // own title bar: drag = move the room, WG-Raum = WG's own room (fallback), minimize / X like
@@ -1321,7 +1358,6 @@ let chatStick = true; // keep the chat scrolled to the newest line
 function renderTitlebar() {
     return `
         <div class="titlebar" data-drag="1">
-            <div class="tmark"></div>
             <div class="ttext">${esc(data.title || "EZ ROOM")}</div>
             ${renderSession()}
             <div class="tbrand">EZ ROOM</div>
@@ -1346,10 +1382,22 @@ function renderSession() {
     return `
         <div class="tsession" data-tip="${esc(tip)}">
             <span class="sk">${L("Gefechte", "Battles")}</span><span class="sv">${s.battles}</span>
-            <span class="sk">${L("Siege", "Wins")}</span><span class="sv ${s.winrate == null ? "" : s.winrate >= 50 ? "good" : "bad"}">${s.winrate == null ? "–" : s.winrate + "%"}</span>
+            <span class="sk">${L("Siege", "Wins")}</span><span class="sv">${s.winrate == null ? "–" : s.winrate + "%"}</span>
             <span class="sk">Ø</span><span class="sv">${mmss(s.avg)}</span>
             <span class="sk">Σ</span><span class="sv">${mmss(s.total)}</span>
         </div>`;
+}
+
+function color(c) {
+    return typeof c === "number" ? "#" + ("000000" + c.toString(16)).slice(-6) : "";
+}
+
+// WGs Statuslampen fuer den Nachbau (Bilder aus guiControlsLobby.swf)
+function wgLamp(slot) {
+    const p = slot.player;
+    if (!p) return "";
+    const frame = slot.playerStatus === STATUS.BATTLE ? "inBattle" : slot.playerStatus === STATUS.LOCKED ? "locked" : slot.playerStatus === STATUS.READY || p.readyState ? "ready" : "normal";
+    return `<div class="sicon" style="background-image:url(img://gui/maps/icons/ez_room/status/${frame}.png)"></div>`;
 }
 
 // --- dev test room: replica of WG's Flash room (fortClanBattleRoom.swf) -------------------
@@ -1393,7 +1441,7 @@ function wgfSlot(slot, idx) {
     return `
         <div class="wgf-slot ${own ? "own" : ""}" style="top:${y}rem">
             ${own ? `<div class="wgf-self"></div>` : ""}
-            <div class="wgf-status">${slotStatus(slot)}</div>
+            <div class="wgf-status">${wgLamp(slot)}</div>
             ${p && p.isCommander ? `<div class="wgf-crown"></div>` : ""}
             <div class="wgf-no">${idx + 1}</div>
             ${name}
@@ -1476,85 +1524,134 @@ function renderWgFake() {
 
 let readySent = false;
 
+// Der Raum besteht aus Teilen. Jeder Teil merkt sich sein letztes HTML und wird nur ersetzt, wenn
+// es sich aendert: Klicks, Scrollstand, Chat-Eingabe und Mauszeiger der anderen bleiben unberuehrt.
+const PARTS = {
+    titlebar: renderTitlebar,
+    header: renderHeader,
+    dirrow: renderDirections,
+    cands: renderCandidates,
+    teamTitle: renderTeamTitle,
+    teamCols: renderColumns,
+    slots: () => `<div class="slots" data-scroll="60">${renderSlots()}</div>`,
+    readybar: renderReadyBar,
+    map: renderMap,
+    chatTitle: () => `<div class="ptitle">${esc(L("Chat-Kanal", "Chat channel"))}</div>`,
+    chatlog: renderChatLog,
+    chatin: renderChatInput,
+    raw: renderRaw,
+    cover: () => (ui.raw ? "" : renderWaiting()),
+    footer: renderFooter,
+    popup: renderReservePopup,
+};
+const parts = {}; // name -> {html, el}
+let layout = "";
+
+function buildLayout() {
+    const hole = (name) => `<div class="nopart" data-part="${name}"></div>`;
+    const body = ui.raw
+        ? hole("raw")
+        : `${hole("cands")}
+           <div class="panel team">${hole("teamTitle")}${hole("teamCols")}${hole("slots")}${hole("readybar")}</div>
+           <div class="side">${hole("map")}
+               <div class="panel chat">${hole("chatTitle")}<div class="pwrap">${hole("chatlog")}${scrollbar("chatlog")}</div>${hole("chatin")}</div>
+           </div>`;
+    const root = document.getElementById("root");
+    root.innerHTML = `
+        <div id="panel" class="win">
+            ${hole("titlebar")}${hole("header")}${hole("dirrow")}<div class="body">${body}${hole("cover")}</div>${hole("footer")}${hole("popup")}
+        </div>
+        <div id="tip" class="tip"></div>`;
+    Object.keys(parts).forEach((name) => delete parts[name]);
+    root.querySelectorAll("[data-part]").forEach((el) => (parts[el.getAttribute("data-part")] = { html: null, el: el }));
+}
+
+function scrollers(el) {
+    const list = Array.prototype.slice.call(el.querySelectorAll("[data-scroll]"));
+    return el.getAttribute("data-scroll") ? [el].concat(list) : list;
+}
+
+// true = der Teil wurde ersetzt; late sammelt Scrollstaende fuer den naechsten Frame
+function updatePart(name, late) {
+    const part = parts[name];
+    const html = PARTS[name]();
+    if (part.html === html) return false;
+    const box = document.createElement("div");
+    box.innerHTML = html || `<div class="nopart"></div>`;
+    const el = box.firstElementChild;
+    const tops = scrollers(part.el).map((s) => s.scrollTop);
+    part.el.parentNode.replaceChild(el, part.el);
+    scrollers(el).forEach((s, i) => {
+        if (!tops[i]) return;
+        s.scrollTop = tops[i];
+        late.push([s, tops[i]]);
+    });
+    part.html = html;
+    part.el = el;
+    return true;
+}
+
 function render() {
     applyViewSize();
     initPos();
-    lastKey = changeKey(data);
     const root = document.getElementById("root");
-    const input = document.getElementById("chatinput");
-    if (input) {
-        chatDraft = input.value || "";
-        chatFocus = document.activeElement === input;
-    }
-    const log = document.getElementById("chatlog");
-    if (log) chatStick = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
-    const keep = {};
-    root.querySelectorAll("[data-scroll]").forEach((el, i) => (keep[i] = el.scrollTop));
-    chatLinesNext = null;
-    const body = ui.raw ? renderRaw() : `${renderCandidates()}${renderTeam()}${renderSide()}`;
-    const keepLog = log && chatLinesNext !== null && chatLinesNext === chatLinesShown ? log : null;
-    const keepLogTop = keepLog ? keepLog.scrollTop : 0;
-    if (keepLog) keepLog.parentNode.removeChild(keepLog);
-    chatLinesShown = chatLinesNext;
-    document.body.className = fullMode() ? "full" : "panelmode";
+    const bodyClass = fullMode() ? "full" : "panelmode";
+    if (document.body.className !== bodyClass) document.body.className = bodyClass;
     if (ui.wgFake && data.testRoom) {
+        layout = "";
         root.innerHTML = `<div id="panel" class="win wgf ${data.passive ? "passive" : ""}">${renderWgFake()}</div><div id="tip" class="tip"></div>`;
         placePanel();
         return;
     }
-    root.innerHTML = `
-        <div id="panel" class="win ${data.passive ? "passive" : ""}">
-            <div class="frame"></div>
-            ${renderTitlebar()}${renderHeader()}<div class="body">${body}${ui.raw ? "" : renderWaiting()}</div>${renderFooter()}${renderReservePopup()}
-        </div>
-        <div id="tip" class="tip"></div>`;
+    const wanted = ui.raw ? "raw" : "room";
+    // Entwurf im Chat ueberlebt einen Neubau des Eingabefelds (nur bei Verbindungswechsel noetig)
+    const input = document.getElementById("chatinput");
+    const draft = input ? input.value || "" : "";
+    const focus = !!input && document.activeElement === input;
+    if (layout !== wanted) {
+        buildLayout();
+        layout = wanted;
+    }
+    const panel = document.getElementById("panel");
+    const cls = "win" + (data.passive ? " passive" : "") + (wdrag ? " dragging" : "");
+    if (panel.className !== cls) panel.className = cls;
+    const log = document.getElementById("chatlog");
+    if (log) chatStick = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
+    const late = [];
+    const changed = Object.keys(parts).filter((name) => updatePart(name, late));
     placePanel();
-    // the room re-renders on room changes: keep an open tooltip where it was (user 0.7.46)
-    const tip = document.getElementById("tip");
-    if (tip && tipRaw) {
-        tip.innerHTML = tipHtml(tipRaw);
-        tip.style.display = "block";
-        tip.style.left = tipPos[0];
-        tip.style.top = tipPos[1];
-    }
-    if (keepLog) {
-        const fresh = document.getElementById("chatlog");
-        if (fresh) {
-            fresh.parentNode.replaceChild(keepLog, fresh);
-            if (keepLog.scrollTop !== keepLogTop) keepLog.scrollTop = keepLogTop;
+    updateTimers();
+    runClock();
+    if (changed.length) {
+        const newInput = document.getElementById("chatinput");
+        if (newInput && newInput !== input) {
+            newInput.value = draft;
+            if (focus) newInput.focus();
         }
-    }
-    markHover();
-    root.querySelectorAll("[data-scroll]").forEach((el, i) => {
-        if (keep[i]) el.scrollTop = keep[i];
-    });
-    const newInput = document.getElementById("chatinput");
-    if (newInput) {
-        newInput.value = chatDraft;
-        if (chatFocus) newInput.focus();
-    }
-    updateTimer(document.getElementById("timer"));
-    const newLog = document.getElementById("chatlog");
-    if (newLog && chatStick) newLog.scrollTop = newLog.scrollHeight;
-    updateScrollbars();
-    // Gameface may lay the new lists out only in the next frame (scrollHeight still too small, the
-    // chat jumped up on room updates, user 0.7.46): set the scroll positions again then
-    const stick = chatStick;
-    requestAnimationFrame(() => {
-        root.querySelectorAll("[data-scroll]").forEach((el, i) => {
-            if (keep[i] && el.scrollTop !== keep[i]) el.scrollTop = keep[i];
+        markHover();
+        const chatChanged = changed.indexOf("chatlog") >= 0;
+        const toEnd = () => {
+            const newLog = document.getElementById("chatlog");
+            if (newLog && chatChanged && chatStick) newLog.scrollTop = newLog.scrollHeight;
+            updateScrollbars();
+        };
+        toEnd();
+        // Gameface berechnet neue Listen erst im naechsten Frame: dann noch einmal setzen
+        requestAnimationFrame(() => {
+            late.forEach(([el, top]) => {
+                if (el.scrollTop !== top) el.scrollTop = top;
+            });
+            toEnd();
+            updateInputArea();
         });
-        const lateLog = document.getElementById("chatlog");
-        if (lateLog && stick) lateLog.scrollTop = lateLog.scrollHeight;
-        updateScrollbars();
-        updateInputArea();
-    });
+    }
     if (!readySent) {
         readySent = true;
         updateInputArea();
         // tells Python the UI works (else WG's room is opened after a few seconds)
         send({ action: "uiReady" });
     }
+    return changed;
 }
 
 // own scrollbars for the volunteers list and the chat (Gameface draws none): thumb size/position
@@ -1848,8 +1945,10 @@ document.addEventListener("mousedown", (e) => {
     const map = document.getElementById("gmap");
     if (!map || !closest(e.target, "id") || closest(e.target, "id") !== map) return;
     const r = map.getBoundingClientRect();
-    const x = Math.max(0, Math.min(200, e.clientX - r.left - 1)) / 200;
-    const y = Math.max(0, Math.min(200, e.clientY - r.top - 1)) / 200;
+    if (r.width < 1 || r.height < 1) return;
+    // Anteil statt fester 200 px, sonst falsche Stelle bei UI-Skalierung ungleich 1
+    const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
     e.preventDefault();
     send({ action: "gridClick", x: x, y: y });
 });
@@ -1918,9 +2017,6 @@ document.addEventListener("keydown", (e) => {
 
 // --- model binding ---------------------------------------------------------------
 
-// WG pushes the battle timer every second (with the same room data again): only rebuild the
-// DOM when something besides the timer changed, so clicks and hover are not interrupted
-let lastKey = "";
 let sortLoaded = false;
 
 let lastData = null;
@@ -1938,13 +2034,6 @@ function diffPaths(a, b, path, out) {
     if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${path}=${JSON.stringify(b)}`.slice(0, 80));
 }
 
-function changeKey(d) {
-    const grid = d.grid ? Object.assign({}, d.grid, { points: (d.grid.points || []).map((p) => [p.x, p.y]) }) : null;
-    // timer and search time count here; dev raw data only counts while the raw view is open
-    const search = d.search ? Object.assign({}, d.search, { seconds: null }) : null;
-    return JSON.stringify(Object.assign({}, d, { timer: null, timerAge: null, readyCoolDown: null, search: search, grid: grid, raw: ui.raw ? d.raw : null }));
-}
-
 function readModel() {
     try {
         const raw = window.model && window.model.data;
@@ -1953,15 +2042,10 @@ function readModel() {
         // grid points: "left" seconds -> absolute end time; only their position counts for the key
         const points = (next.grid && next.grid.points) || [];
         points.forEach((p) => (p.until = Date.now() + p.left * 1000));
-        const key = changeKey(next);
         data = next;
         timerBase = { at: Date.now() };
         searchBase = Date.now();
         setReadyCoolDown(data.readyCoolDown);
-        if (key === lastKey) {
-            updateTimer(document.getElementById("timer"));
-            return;
-        }
         // dev: which parts of the room data made it render again (finding needless re-renders)
         let devChanged = null;
         const devPaths = [];
@@ -1971,7 +2055,6 @@ function readModel() {
         }
         const prevData = lastData;
         lastData = next;
-        lastKey = key;
         if (!sortLoaded) {
             sortLoaded = true;
             const saved = (data.settings || {}).sort;
@@ -1981,13 +2064,13 @@ function readModel() {
         }
         if (ui.selCand && (!(data.candidates || []).some((c) => c.dbID === ui.selCand) || slotOf(ui.selCand) !== -1)) ui.selCand = 0;
         const t0 = Date.now();
-        render();
+        const parts_ = render() || [];
         const t1 = Date.now();
         if (devChanged && prevData) {
             // dev lag measuring: build = render() itself, frame = until Gameface drew the next frame (layout)
             requestAnimationFrame(() => {
                 const paths = devPaths.length ? " | " + devPaths.join(" ") : "";
-                send({ action: "log", msg: `render: ${devChanged.join(",")} | ${t1 - t0} ms build, ${Date.now() - t1} ms frame${paths}` });
+                send({ action: "log", msg: `render: ${devChanged.join(",")} -> ${parts_.join(",") || "-"} | ${t1 - t0} ms build, ${Date.now() - t1} ms frame${paths}` });
             });
         }
     } catch (e) {
@@ -2004,6 +2087,15 @@ engine.whenReady.then(() => {
     } catch (e) {}
     applyViewSize();
     engine.on("viewEnv.onDataChanged", readModel);
+    // Aufloesung oder UI-Skalierung im Spiel geaendert: Raum im Bild halten, Mausflaeche neu setzen
+    const onResize = () => {
+        if (!pos) return;
+        pos = clampPos(pos);
+        inputAreaKey = "";
+        placePanel();
+    };
+    engine.on("clientResized", onResize);
+    engine.on("self.onScaleUpdated", onResize);
     viewEnv.addDataChangedCallback("model", 0, true);
     readModel();
 });

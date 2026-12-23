@@ -1,9 +1,11 @@
 # Browser preview of the room UI: mock Gameface engine/model, rem = px, img:// -> extracted game files.
 # usage: python3 -I preview.py <src gameface dir> <extracted game root> <data.json> <out.html> [click selector]
-import json, sys
+import json, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from palette import resolvePalette
 src, res, datafile, out = sys.argv[1:5]
 click = sys.argv[5] if len(sys.argv) > 5 else ''
-css = open(src + '/style.css').read().replace('img://', 'file://' + res + '/')
+css = resolvePalette(open(src + '/style.css', encoding='utf-8').read()).replace('img://', 'file://' + res + '/')
 js = open(src + '/app.js').read().replace('img://', 'file://' + res + '/')
 data = json.load(open(datafile))
 html = '''<!DOCTYPE html><html><head><meta charset="UTF-8"><style>

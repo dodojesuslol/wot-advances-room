@@ -78,8 +78,10 @@ def loadSettings():
     if _settings is None:
         _settings = {}
         try:
-            if os.path.isfile(_SETTINGS_FILE):
-                with open(_SETTINGS_FILE, 'r') as f:
+            # .tmp ohne Hauptdatei: Absturz genau beim Speichern, der neue Stand steht dort
+            path = next((name for name in (_SETTINGS_FILE, _SETTINGS_FILE + '.tmp') if os.path.isfile(name)), None)
+            if path is not None:
+                with open(path, 'r') as f:
                     data = json.load(f)
                 if isinstance(data, dict):
                     _settings = _saneSettings(data)
@@ -150,7 +152,10 @@ def _devUI():
         for name in ('style.css', 'app.js'):
             with open(os.path.join(DEV['src'], _UI_DIR, name), 'rb') as f:
                 files[name] = f.read().decode('utf-8')
-        return json.dumps({'css': files['style.css'], 'js': files['app.js']})
+        # Farben einsetzen wie build.py
+        palette = {}
+        execfile(os.path.join(os.path.dirname(DEV['src'].rstrip('/')), 'tools', 'palette.py'), palette)
+        return json.dumps({'css': palette['resolvePalette'](files['style.css']), 'js': files['app.js']})
     except Exception:
         _logger.exception('dev: reading UI files failed')
         return u''
@@ -1179,7 +1184,7 @@ class EzRoomView(ViewImpl):
                                      (itemsCache, 'onSyncCompleted', self.__onCacheResync),
                                      (users, 'onUsersListReceived', self.__onAnyChange),
                                      (users, 'onUserActionReceived', self.__onUserChange),
-                                     (users, 'onUserStatusUpdated', self.__onAnyChange),
+                                     (users, 'onUserStatusUpdated', self.__onUserStatus),
                                      (voip, 'onPlayerSpeaking', self.__onPlayerSpeaking),
                                      (settingsCore, 'onSettingsChanged', self.__onAnyChange),
                                      (wm, 'onWindowStatusChanged', self.__onWindowStatus)):
@@ -1522,6 +1527,17 @@ class EzRoomView(ViewImpl):
     def __onUserChange(self, *args):
         self.mark()
 
+    def __onUserStatus(self, user, *args):
+        # kommt fuer jeden Kontakt, der on-/offline geht: nur Spieler aus dem Raum zaehlen
+        try:
+            dbID = user.getID()
+            players = [slot.get('player') for slot in self._parts.get('slots') or [] if slot]
+            if not any(p and p.get('dbID') == dbID for p in players + (self._parts.get('candidates') or [])):
+                return
+        except Exception:
+            _logger.exception('user status check failed')
+        self.mark()
+
     def __onHideUnitWindow(self, event):
         self.close()
 
@@ -1708,7 +1724,7 @@ class EzRoomView(ViewImpl):
                 if not self._finalized:
                     self._push(force=True)
 
-            BigWorld.callback(2.5, done)
+            self._later(2.5, done)
         except Exception:
             _logger.exception('leadership notification failed')
 
