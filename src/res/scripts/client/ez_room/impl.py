@@ -27,7 +27,7 @@ from helpers.i18n import makeString
 from adisp import adisp_process
 from skeletons.gui.impl import IGuiLoader
 
-__version__ = '0.8.20'
+__version__ = '0.9.0'
 _logger = logging.getLogger('EZ_ROOM')
 _logger.setLevel(logging.INFO)
 _LAYOUT_PATH = ('ez_room', 'views', 'EzRoomView')
@@ -54,6 +54,25 @@ def _devFlag(name):
 _settings = None  # cache of settings.json (read once, then only written)
 
 
+def _isNumber(value):
+    return isinstance(value, (int, long, float)) and not isinstance(value, bool) and abs(value) < 100000
+
+
+def _saneSettings(data):
+    # kaputte Eintraege (von Hand geaendert) verwerfen statt damit weiterzuarbeiten: eine Position
+    # aus Text haette das Fenster unsichtbar gemacht. Unbekannte Eintraege bleiben erhalten.
+    data = dict(data)
+    pos = data.get('pos')
+    if 'pos' in data and not (isinstance(pos, list) and len(pos) == 2 and _isNumber(pos[0]) and _isNumber(pos[1])):
+        _logger.warning('settings.json: bad pos %r ignored', pos)
+        del data['pos']
+    for name in ('sort', 'candSort'):
+        if name in data and not isinstance(data[name], dict):
+            _logger.warning('settings.json: bad %s %r ignored', name, data[name])
+            del data[name]
+    return data
+
+
 def loadSettings():
     global _settings
     if _settings is None:
@@ -63,7 +82,7 @@ def loadSettings():
                 with open(_SETTINGS_FILE, 'r') as f:
                     data = json.load(f)
                 if isinstance(data, dict):
-                    _settings = data
+                    _settings = _saneSettings(data)
         except Exception:
             _logger.exception('reading %s failed', _SETTINGS_FILE)
     return dict(_settings)
@@ -71,13 +90,20 @@ def loadSettings():
 
 def saveSettings(settings):
     global _settings
+    if _settings is not None and _settings == settings:
+        return  # nichts geaendert, kein Schreibzugriff
     _settings = dict(settings)
     try:
         folder = os.path.dirname(_SETTINGS_FILE)
         if not os.path.isdir(folder):
             os.makedirs(folder)
-        with open(_SETTINGS_FILE, 'w') as f:
+        # erst daneben schreiben: ein Absturz beim Schreiben zerstoert die alte Datei nicht
+        temp = _SETTINGS_FILE + '.tmp'
+        with open(temp, 'w') as f:
             json.dump(settings, f)
+        if os.path.isfile(_SETTINGS_FILE):
+            os.remove(_SETTINGS_FILE)  # Windows: rename ueberschreibt nicht
+        os.rename(temp, _SETTINGS_FILE)
     except Exception:
         _logger.exception('writing %s failed', _SETTINGS_FILE)
 
@@ -600,6 +626,16 @@ class _EventReset(object):
         _gatewayRequest('/wgshevents/clan/reset_progress', answer, method='PATCH', postData={'progress_stage': stage})
 
 
+_textCache = {}
+
+
+def _cached(name, build):
+    # feste Texte einmal bauen statt bei jedem Senden (Sprache aendert sich nur mit Neustart)
+    if not _textCache.get(name):
+        _textCache[name] = build()
+    return _textCache[name]
+
+
 def _configureTips():
     # WG's tooltips of the configure (gear) button, enabled and disabled
     try:
@@ -837,6 +873,106 @@ class _ChatSink(object):
         pass
 
 
+# --- Panzerwechsel ---------------------------------------------------------------------
+_SWITCH_ANSWER_TIMEOUT = 35.0   # s, WGs eigene Web-Anfragen laufen nach 30 s ab
+_SWITCH_CONFIRM_TIMEOUT = 5.0   # s von der Antwort bis der Server den Slot meldet
+_TANK_MESSAGE_TIME = 6.0        # s, so lange steht eine Meldung im Raum
+
+
+class _VehicleSwitch(object):
+    # Immer nur EINE Anfrage unterwegs, dazu genau ein gemerkter letzter Wunsch. Fertig ist ein
+    # Wechsel erst, wenn der Server den Panzer im Slot meldet (WG verwirft sonst einen Wechsel
+    # zurueck, weil der Slot noch den alten Stand hat). Kennt keine Spiel-API (siehe tests/).
+    #   send(cd, done)      Anfrage ueber WG senden, done(ok) mit der Antwort
+    #   later(sek, fn)      Timer, gibt eine Funktion zum Abbrechen zurueck
+    #   finished(cd, ok, nextCD)  ok: True im Slot, False abgelehnt, None keine Antwort
+
+    def __init__(self, send, later, finished):
+        self._send = send
+        self._later = later
+        self._finished = finished
+        self._token = 0
+        self._cancelTimer = None
+        self.active = 0
+        self.wanted = 0
+
+    def request(self, cd):
+        # True: gesendet, False: hinter der laufenden Anfrage gemerkt
+        if self.active:
+            self.wanted = cd if cd != self.active else 0
+            return False
+        self._token += 1
+        token = self._token
+        self.active = cd
+        self._timer(_SWITCH_ANSWER_TIMEOUT, token)
+        self._send(cd, lambda ok: self._answer(token, ok))
+        return True
+
+    def slotIs(self, cd):
+        # Stand des Servers
+        if self.active and cd == self.active:
+            self._finish(True)
+
+    def stop(self):
+        self._token += 1
+        self.active = self.wanted = 0
+        self._clearTimer()
+
+    def _answer(self, token, ok):
+        if token != self._token or not self.active:
+            return
+        if ok:
+            self._timer(_SWITCH_CONFIRM_TIMEOUT, token)
+        else:
+            self._finish(False)
+
+    def _timer(self, seconds, token):
+        self._clearTimer()
+
+        def expired():
+            self._cancelTimer = None
+            if token == self._token and self.active:
+                self._finish(None)
+
+        self._cancelTimer = self._later(seconds, expired)
+
+    def _clearTimer(self):
+        cancel, self._cancelTimer = self._cancelTimer, None
+        if cancel is not None:
+            cancel()
+
+    def _finish(self, ok):
+        cd, nextCD = self.active, self.wanted
+        self.stop()
+        self._finished(cd, ok, nextCD)
+
+
+def _vehicleProblem(vehicle):
+    # dieselbe Pruefung wie WGs Panzerauswahl am Slot (FortVehicleSelectPopover.__getIsVehicleReady),
+    # aufgeteilt nach Grund; None = erlaubt
+    if vehicle.isInBattle:
+        return 'battle'
+    if vehicle.isBroken:
+        return 'broken'
+    if vehicle.rentalIsOver or not vehicle.isGroupReady()[0] or vehicle.hasLockMode() or not vehicle.isAlive \
+            or vehicle.isDisabledInRoaming or vehicle.isDisabledInPremIGR or vehicle.isRotationGroupLocked:
+        return 'locked'
+    return None
+
+
+@adisp_process
+def _sendVehicle(cd, done):
+    # WGs normale Anfrage (wie BaseRallyRoomView._selectVehicles), done(ok) mit WGs Antwort
+    from gui.prb_control.entities.base.unit.ctx import SetVehicleUnitCtx
+    dispatcher = _dispatcher()
+    if dispatcher is None:
+        done(False)
+        return
+    result = yield dispatcher.sendPrbRequest(SetVehicleUnitCtx(vTypeCD=cd, waitingID='prebattle/change_settings'))
+    isSuccess = getattr(result, 'isSuccess', None)
+    done(bool(isSuccess() if isSuccess is not None else result))
+
+
 class _PopoverShim(object):
     # EZ TANK PICKER reads the entity from a popover-like object (picker._frozenCDs)
     def __init__(self, entity):
@@ -879,7 +1015,11 @@ class EzRoomView(ViewImpl):
         self._grid = []           # commander markings: {'x', 'y', 'time'} in WG's 207 px grid
         self._gridMap = 0
         self._speakEvents = {}    # dbID -> bool from g_messengerEvents.voip.onPlayerSpeaking
-        self._carouselCD = 0      # carousel tank last seen (carousel -> slot)
+        self._timers = set()      # laufende BigWorld-Callbacks, beim Schliessen abgebrochen
+        self._switch = _VehicleSwitch(_sendVehicle, self._later, self._onSwitchFinished)
+        self._clickedCD = 0       # ohne eigenen Slot angeklickter Panzer (kommt beim Einsteigen)
+        self._tankMessage = None  # Meldung zum Panzerwechsel fuer die Oberflaeche
+        self._tankMessageID = 0
         self._inSlot = False      # own slot state at the last build (slot join -> carousel tank)
         self._needBuild = False   # a pending flush rebuilds the room data (False: only re-push)
         self._rawOpen = False     # dev: raw data view open in the UI (raw data only sent then)
@@ -936,7 +1076,7 @@ class EzRoomView(ViewImpl):
             _logger.exception('starting the room failed, WG room instead')
             BigWorld.callback(0.0, lambda: self._fallback('start failed'))
             return
-        BigWorld.callback(_READY_TIMEOUT, self.__checkReady)
+        self._later(_READY_TIMEOUT, self.__checkReady)
 
     def _onLoaded(self, *args, **kwargs):
         super(EzRoomView, self)._onLoaded(*args, **kwargs)
@@ -986,12 +1126,6 @@ class EzRoomView(ViewImpl):
         entity.forceTimerEvent()
         self._postMinimiseFilterUpdate(entity)
         self._validateNationGroup(entity)
-        try:
-            from CurrentVehicle import g_currentVehicle
-            # carousel tank at opening = baseline, only later picks go into the slot
-            self._carouselCD = g_currentVehicle.item.intCD if g_currentVehicle.isPresent() else 0
-        except Exception:
-            self._carouselCD = 0
         pInfo = entity.getPlayerInfo()
         if pInfo.isInSlot and not pInfo.isReady:
             entity.resetPlayerReadiness()
@@ -1025,6 +1159,8 @@ class EzRoomView(ViewImpl):
             (bus, events.HideWindowEvent.HIDE_UNIT_WINDOW, self.__onHideUnitWindow, EVENT_BUS_SCOPE.LOBBY),
             # vehicle chosen in WG's selector or EZ TANK PICKER (both fire this, DEFAULT scope)
             (bus, events.CSVehicleSelectEvent.VEHICLE_SELECTED, self.__onVehicleSelected, None),
+            # "in der Garage auswaehlen" (Kontextmenues, Forschungsbaum ...)
+            (bus, events.HangarVehicleEvent.SELECT_VEHICLE_IN_HANGAR, self.__onSelectInHangar, EVENT_BUS_SCOPE.LOBBY),
         ]
         for fn, name, handler, scope in steps:
             try:
@@ -1039,7 +1175,7 @@ class EzRoomView(ViewImpl):
         itemsCache = dependency.instance(IItemsCache)
         settingsCore = dependency.instance(ISettingsCore)
         wm = dependency.instance(IGuiLoader).windowsManager
-        for owner, attr, handler in ((g_currentVehicle, 'onChanged', self.__onCurrentVehicleChanged),
+        for owner, attr, handler in ((g_currentVehicle, 'onChanged', self.__onAnyChange),
                                      (itemsCache, 'onSyncCompleted', self.__onCacheResync),
                                      (users, 'onUsersListReceived', self.__onAnyChange),
                                      (users, 'onUserActionReceived', self.__onUserChange),
@@ -1058,6 +1194,7 @@ class EzRoomView(ViewImpl):
 
     def _finalize(self):
         self._finalized = True
+        self._stopTimers()
         self._logPerf()
         self._hideWgTip()
         try:
@@ -1110,6 +1247,39 @@ class EzRoomView(ViewImpl):
             _logger.warning('room window closed by the game, it comes back with the garage:\n%s', ''.join(traceback.format_stack(limit=12)))
             armReopen(state)
         super(EzRoomView, self)._finalize()
+
+    def _later(self, seconds, fn):
+        # Timer, der mit dem Fenster endet; gibt eine Funktion zum Abbrechen zurueck
+        holder = [None]
+
+        def run():
+            self._timers.discard(holder[0])
+            holder[0] = None
+            if not self._finalized:
+                fn()
+
+        def cancel():
+            if holder[0] is not None:
+                self._timers.discard(holder[0])
+                BigWorld.cancelCallback(holder[0])
+                holder[0] = None
+
+        holder[0] = BigWorld.callback(seconds, run)
+        self._timers.add(holder[0])
+        return cancel
+
+    def _stopTimers(self):
+        self._switch.stop()
+        for callbackID in list(self._timers):
+            try:
+                BigWorld.cancelCallback(callbackID)
+            except Exception:
+                _logger.exception('cancelling a callback failed')
+        self._timers.clear()
+        for name in ('autoReady', 'testAutoReady'):
+            pending = self._state.get(name)
+            if pending:
+                pending['recheck'] = False  # der Timer dafuer ist mit abgebrochen
 
     def _fallback(self, reason):
         fallback = self._state.get('fallback')
@@ -1164,7 +1334,7 @@ class EzRoomView(ViewImpl):
         entity = roomEntity()
         if entity is None or entity.getID() != self._unitID:
             _logger.info('room entity gone, closing the room window')
-            BigWorld.callback(0.0, self.close)
+            self._later(0.0, self.close)
 
     def _on_onUnitFlagsChanged(self, flags, timeLeft):
         self._queueLock = False
@@ -1244,67 +1414,110 @@ class EzRoomView(ViewImpl):
     def __onAnyChange(self, *args, **kwargs):
         self.mark()
 
-    def __onCurrentVehicleChanged(self, *args, **kwargs):
-        self.mark()
-        try:
-            self._carouselToSlot()
-        except Exception:
-            _logger.exception('carousel to slot failed')
+    # Panzer aus der Garage in den eigenen Slot -----------------------------------------------
+    # Eigene Erweiterung (WG hat keine Verbindung Karussell -> Slot). Ausgeloest nur durch Klicks:
+    # frueher zaehlte jede Aenderung von g_currentVehicle, auch die Bestaetigung vom Server. Die
+    # kam 0,2 s vor WGs onChanged und konnte so den zuletzt geklickten Panzer verschlucken.
 
-    def onSameVehicleClick(self):
-        # loader hook: the carousel tank that is already selected was clicked again (WG ignores
-        # that click, no onChanged): into the slot like a new pick (user 0.8.18)
-        self._carouselToSlot(force=True, why='same tank clicked')
-
-    def _checkSlotJoin(self):
-        # own extension (user 0.8.18): a tank picked while still a candidate was ignored (not in a
-        # slot yet), so when the player gets into a slot (or the room opens with them in one) and
-        # their slot is still empty, the carousel tank goes in with the same rules as a pick
-        entity = roomEntity()
-        inSlot = entity is not None and entity.getPlayerInfo().isInSlot
-        joined = inSlot and not self._inSlot
-        self._inSlot = inSlot
-        if joined and not self._selectedVehicles(entity):
-            self._carouselToSlot(force=True, why='slot join')
-
-    def _carouselToSlot(self, force=False, why='carousel'):
-        # own extension (WG has no carousel -> slot link): a tank picked in the hangar carousel is
-        # set into the own slot. onChanged also fires on repairs/crew/ammo, so only a real change of
-        # the carousel tank counts (force: a real click on the same tank); the server's
-        # confirmation re-selects the same tank (no loop: it is the own slot tank then).
+    def onVehicleClick(self):
         from CurrentVehicle import g_currentVehicle
-        cd = g_currentVehicle.item.intCD if g_currentVehicle.isPresent() else 0
-        if cd == self._carouselCD and not force:
-            return
-        self._carouselCD = cd
+        if g_currentVehicle.isPresent():
+            self._pickVehicle(g_currentVehicle.item, 'carousel')
+
+    def _pickVehicle(self, vehicle, why):
         entity = roomEntity()
-        if not cd or entity is None:
+        if self._finalized or entity is None or vehicle is None:
             return
-
-        def skip(reason):
-            # dev: why a pick was left alone (the player sees nothing, the log says why)
-            if DEV:
-                _logger.info('carousel skip: %s, %s (%s)', cd, reason, why)
-
+        cd = vehicle.intCD
         pInfo = entity.getPlayerInfo()
         if not pInfo.isInSlot:
-            return skip('not in a slot')
+            # noch kein Platz: der angeklickte Panzer kommt beim Einsteigen
+            self._clickedCD = cd
+            return self._say('saved', vehicle)
+        self._clickedCD = 0
+        if not self._switch.active and cd in self._selectedVehicles(entity):
+            return self._say(None)
+        code, arg = self._pickProblem(entity, pInfo, vehicle)
+        if code:
+            _logger.info('tank %s not set: %s (%s)', cd, code, why)
+            return self._say(code, vehicle, arg)
+        _logger.info('tank -> slot: %s (%s)%s', cd, why, ', after the running change' if self._switch.active else '')
+        self._say('wait', vehicle)
+        self._switch.request(cd)
+
+    def _pickProblem(self, entity, pInfo, vehicle):
+        # (Grund, Zusatz) oder (None, u'')
         if pInfo.isReady:
-            return skip('ready')
-        if not entity.getPermissions().canSetVehicle():
-            return skip('no permission (room frozen?)')
-        if cd in self._selectedVehicles(entity):
-            return skip('already in the own slot')
-        if g_currentVehicle.item.level not in entity.getRosterSettings().getLevelsRange():
-            return skip('level %s not in %s' % (g_currentVehicle.item.level, entity.getRosterSettings().getLevelsRange()))
+            return 'ready', u''
+        flags = entity.getFlags()
+        if not entity.getPermissions().canSetVehicle() or flags.isInQueue() or flags.isInArena():
+            return 'frozen', u''
+        levels = entity.getRosterSettings().getLevelsRange()
+        if vehicle.level not in levels:
+            return 'level', self._levelText(levels)
         unit = pInfo.unit
-        # roster check of WG's vehicle list (PlayerUnitInfo.getVehiclesToSlot): slot vehicle filters.
-        # Not for the commander: WG never builds that list for him (canAssignToSlot is False for the
-        # commander), and checkVehicle(cd, 0) refuses every tank there (user 0.8.18)
-        if unit is not None and not pInfo.isCommander() and not unit.getRoster().checkVehicle(cd, pInfo.slotIdx)[0]:
-            return skip('slot %s filter' % pInfo.slotIdx)
-        _logger.info('carousel -> slot: %s (%s)', cd, why)
-        self._selectVehicle(cd)
+        # Slot-Filter wie WGs Panzerliste (PlayerUnitInfo.getVehiclesToSlot). Nicht fuer den
+        # Kommandanten: checkVehicle(cd, 0) lehnt dort jeden Panzer ab
+        if unit is not None and not pInfo.isCommander() and not unit.getRoster().checkVehicle(vehicle.intCD, pInfo.slotIdx)[0]:
+            return 'filter', u''
+        return _vehicleProblem(vehicle), u''
+
+    @staticmethod
+    def _levelText(levels):
+        from helpers import int2roman
+        low, high = min(levels), max(levels)
+        return _u(int2roman(high)) if low == high else u'%s–%s' % (_u(int2roman(low)), _u(int2roman(high)))
+
+    def _onSwitchFinished(self, cd, ok, nextCD):
+        if self._finalized:
+            return
+        from skeletons.gui.shared import IItemsCache
+        items = dependency.instance(IItemsCache).items
+        if nextCD:
+            # der letzte Klick gewinnt; neu pruefen, die Lage kann sich geaendert haben
+            self._pickVehicle(items.getItemByCD(nextCD), 'last click')
+        elif ok:
+            self._say(None)
+        else:
+            _logger.warning('tank %s: %s', cd, 'refused' if ok is False else 'no answer')
+            self._say('refused' if ok is False else 'timeout', items.getItemByCD(cd))
+
+    def _say(self, code, vehicle=None, arg=u''):
+        # Meldung im Raum (Texte in app.js TANK_TEXTS); None = weg
+        self._tankMessageID += 1
+        if code is None:
+            if self._tankMessage is None:
+                return
+            self._tankMessage = None
+        else:
+            name = _u(vehicle.shortUserName) if vehicle is not None else u''
+            self._tankMessage = {'code': code, 'tank': name, 'arg': arg}
+            if code != 'wait':
+                number = self._tankMessageID
+                self._later(_TANK_MESSAGE_TIME, lambda: self._say(None) if number == self._tankMessageID else None)
+        self.mark(full=False)
+
+    def _checkSlots(self):
+        # nach jedem Neubau: Serverstand an den laufenden Wechsel melden; frisch eingestiegen und
+        # Slot leer: den vorher angeklickten Panzer setzen (nur nach einem Klick, nie von selbst)
+        entity = roomEntity()
+        if entity is None:
+            return
+        inSlot = entity.getPlayerInfo().isInSlot
+        joined, self._inSlot = inSlot and not self._inSlot, inSlot
+        if not inSlot:
+            if self._switch.active:
+                self._switch.stop()
+                self._say(None)
+            return
+        selected = self._selectedVehicles(entity)
+        if selected:
+            self._switch.slotIs(selected[0])
+        if joined and self._clickedCD:
+            cd, self._clickedCD = self._clickedCD, 0
+            if not selected:
+                from skeletons.gui.shared import IItemsCache
+                self._pickVehicle(dependency.instance(IItemsCache).items.getItemByCD(cd), 'slot join')
 
     def __onUserChange(self, *args):
         self.mark()
@@ -1326,8 +1539,14 @@ class EzRoomView(ViewImpl):
         # BaseRallyRoomView.__onVehicleSelectHandler -> _selectVehicles
         items = event.ctx
         if items and roomEntity() is not None:
-            from gui.prb_control.entities.base.unit.ctx import SetVehicleUnitCtx
-            _sendRequest(SetVehicleUnitCtx(vTypeCD=items[0], waitingID='prebattle/change_settings'))
+            from skeletons.gui.shared import IItemsCache
+            self._pickVehicle(dependency.instance(IItemsCache).items.getItemByCD(items[0]), 'selector')
+
+    def __onSelectInHangar(self, event):
+        from skeletons.gui.shared import IItemsCache
+        vehicle = dependency.instance(IItemsCache).items.getVehicle((event.ctx or {}).get('vehicleInvID') or 0)
+        if vehicle is not None:
+            self._pickVehicle(vehicle, 'select in hangar')
 
     def __onCacheResync(self, reason, diff):
         # BaseRallyRoomView._onCacheResync + StrongholdBattleRoom._onCacheResync (nation groups)
@@ -1367,7 +1586,7 @@ class EzRoomView(ViewImpl):
         if self._passive is None:
             return
         self._checkPassive()
-        BigWorld.callback(0.0, self._checkPassive)
+        self._later(0.0, self._checkPassive)
 
     def _checkPassive(self):
         # passive ends when every window that came up after the click is gone again; windows
@@ -1411,17 +1630,17 @@ class EzRoomView(ViewImpl):
     def _makeRoomVO(entity, mapId, headerDescr, mineClanName, enemyClanName, waitForBattleDescr, isMapEnabled, isBattleTimerVisible, isSortie):
         from gui.Scaleform.daapi.view.lobby.rally import vo_converters
         vo = vo_converters.makeFortClanBattleRoomVO(mapId, headerDescr, mineClanName, enemyClanName, waitForBattleDescr, isMapEnabled, isBattleTimerVisible, isSortie)
-        vo['levelsRange'] = entity.getRosterSettings().getLevelsRange()
+        # als Liste: xrange laesst sich nicht vergleichen (siehe _onTimer)
+        vo['levelsRange'] = list(entity.getRosterSettings().getLevelsRange())
         return vo
 
     @staticmethod
     def _selectedVehicles(entity):
         return [vInfo.vehTypeCD for vInfo in entity.getVehiclesInfo() if not vInfo.isEmpty()]
 
-    @staticmethod
-    def _selectVehicle(vehTypeCD):
-        from gui.prb_control.entities.base.unit.ctx import SetVehicleUnitCtx
-        _sendRequest(SetVehicleUnitCtx(vTypeCD=vehTypeCD, waitingID='prebattle/change_settings'))
+    def _selectVehicle(self, vehTypeCD):
+        # WGs eigener Tausch auf die aktive Nationsvariante, ueber dieselbe Einzelanfrage
+        self._switch.request(vehTypeCD)
 
     def _postMinimiseFilterUpdate(self, entity):
         # StrongholdBattleRoom.__postMinimiseFilterUpdate: slot vehicle filters with nation-group fixes
@@ -1554,7 +1773,7 @@ class EzRoomView(ViewImpl):
                     # WG's own queue screen (separate lobby view), the room window goes away
                     from gui.prb_control.events_dispatcher import g_eventDispatcher
                     g_eventDispatcher.showStrongholdsBattleQueue()
-                    BigWorld.callback(0.0, self.close)
+                    self._later(0.0, self.close)
                 else:
                     self._setSearch(makeString(TOOLTIPS.STRONGHOLDS_TIMER_WAITINGFORDATA), 0, -1)
         elif entity.inPlayersMatchingMode():
@@ -1625,7 +1844,7 @@ class EzRoomView(ViewImpl):
         if self._dirty or self._finalized:
             return
         self._dirty = True
-        BigWorld.callback(0.0, self._flush)
+        self._later(0.0, self._flush)
 
     def _flush(self):
         self._dirty = False
@@ -1645,9 +1864,9 @@ class EzRoomView(ViewImpl):
             start = time.time()
             self._build()
             try:
-                self._checkSlotJoin()
+                self._checkSlots()
             except Exception:
-                _logger.exception('slot join check failed')
+                _logger.exception('slot check failed')
             if DEV:
                 ms = (time.time() - start) * 1000.0
                 perf = self._perf
@@ -1875,13 +2094,13 @@ class EzRoomView(ViewImpl):
             'title': self._header.get('title', u''),
             'back': p.get('back') or {},
             'divisionTip': p.get('divisionTip', u''),
-            'configureTips': _configureTips(),
-            'frozenTips': _frozenTips(),
+            'configureTips': _cached('configureTips', _configureTips),
+            'frozenTips': _cached('frozenTips', _frozenTips),
             'directTips': p.get('directTips', False),
             'battleMap': p.get('battleMap'),
             'me': p.get('me') or {},
             'room': room,
-            'mapIcon': _mapIcon(room.get('mapID')),
+            'mapIcon': _cached(('mapIcon', room['mapID']), lambda: _mapIcon(room['mapID'])) if room.get('mapID') else u'',
             'minimapPoints': self._header.get('minimapPoints') or [],
             'grid': self._packGrid(now),
             'rally': p.get('rally') or {},
@@ -1909,6 +2128,7 @@ class EzRoomView(ViewImpl):
             'maintenance': self._maintenanceInfo(),
             'search': self._searchInfo(),
             'notice': self._notice,
+            'tankMessage': self._tankMessage,
             'passive': self._passive is not None,
             'session': self._sessionInfo(room),
             'reserveOptions': None,
@@ -1955,7 +2175,7 @@ class EzRoomView(ViewImpl):
                 pending['recheck'] = False
                 self._autoReady()
 
-            BigWorld.callback(1.0, again)
+            self._later(1.0, again)
         return True
 
     def _autoReady(self):
@@ -1976,6 +2196,8 @@ class EzRoomView(ViewImpl):
                 return
             if self._autoReadyBlocked(pending, now, 'auto ready'):
                 return
+            if self._switch.active:
+                return  # erst den laufenden Panzerwechsel abwarten
             if pending['since'] is None:
                 pending['since'] = now
             if now - pending['since'] > _AUTO_READY_WINDOW:
@@ -2044,7 +2266,7 @@ class EzRoomView(ViewImpl):
             return
         if DEV and not getattr(self, '_snapshotPending', False):
             self._snapshotPending = True
-            BigWorld.callback(2.0, self._writeSnapshot)
+            self._later(2.0, self._writeSnapshot)
 
     def _writeSnapshot(self):
         # dev only: last room state as a file, used by the browser preview harness
@@ -2139,6 +2361,8 @@ class EzRoomView(ViewImpl):
                     except Exception:
                         _logger.exception('timer alert sound failed')
         room = self._makeRoomVO(entity, mapId, headerDescr, playerClanName, enemyClanName, wfbDescr, enemyVisible, isBattleTimerVisible, data['isSortie'])
+        changed = room != self._room or (timer is None) != (self._timer is None) or data['forceUpdateBuildings']
+        searchBefore = self._search and (self._search['label'], self._search['dir'])
         if data['forceUpdateBuildings']:
             self._updateBuildings(entity)
         # search panel time (window): count down while the squad waits in the queue, else up
@@ -2163,7 +2387,9 @@ class EzRoomView(ViewImpl):
         elif timer is not None:
             # keep the reference the UI counts from; deltaTime matching it
             timer['deltaTime'] = max(0, self._timerEnd - self._timerAt)
-        self._push(force=jumped)
+        # WG meldet sich jede Sekunde, meist ohne Neuigkeit: dann nichts packen und nichts senden
+        if jumped or changed or searchBefore != (self._search and (self._search['label'], self._search['dir'])):
+            self._push(force=jumped)
 
     # actions ---------------------------------------------------------------------------------
 
@@ -2489,10 +2715,10 @@ class EzRoomView(ViewImpl):
                 return
             self._checkPassive()
             if self._passive is passive:
-                BigWorld.callback(1.0, tick)
+                self._later(1.0, tick)
 
-        BigWorld.callback(3.0, timeout)
-        BigWorld.callback(1.0, tick)
+        self._later(3.0, timeout)
+        self._later(1.0, tick)
 
     # WG's own Flash tooltips (BackportTooltipWindow), used for the direction graphic
     def _showWgTip(self, kind, index):
@@ -2712,20 +2938,20 @@ def onServiceMessage(state, message):
         window.content.mark()
 
 
-def onSameVehicleClick(state):
-    # loader hook: click on the carousel tank that is already selected, to the open room (real
-    # or test room); without an open room nothing happens
+def onVehicleClick(state):
+    # Loader-Hook: Klick im Garagen-Karussell, an den offenen Raum (echt oder Testraum); ohne
+    # offenen Raum passiert nichts
     for key in ('window', 'testWindow'):
         window = state.get(key)
         view = window.content if window is not None else None
-        if view is not None and hasattr(view, 'onSameVehicleClick'):
-            view.onSameVehicleClick()
+        if view is not None and hasattr(view, 'onVehicleClick'):
+            view.onVehicleClick()
 
 
 def closeRoom(state):
     window = state.get('window')
     state['window'] = None
-    state['reopen'] = False
+    _disarmReopen(state)
     if window is not None:
         state['closing'] = True
         try:
@@ -2733,6 +2959,17 @@ def closeRoom(state):
         except Exception:
             _logger.exception('closing the room window failed')
         state['closing'] = False
+
+
+def _disarmReopen(state):
+    state['reopen'] = False
+    hook, state['reopenHook'] = state.get('reopenHook'), None
+    if hook is not None:
+        try:
+            wm = dependency.instance(IGuiLoader).windowsManager
+            wm.onWindowStatusChanged -= hook
+        except Exception:
+            _logger.exception('removing the reopen hook failed')
 
 
 def armReopen(state):
@@ -2751,6 +2988,7 @@ def armReopen(state):
         if window is None or window.layer != WindowLayer.SUB_VIEW or 'Hangar' not in type(window).__name__:
             return
         state['reopen'] = False
+        BigWorld.callback(0.0, lambda: None if state.get('reopen') else _disarmReopen(state))
         if state.get('window') is None and roomEntity() is not None and not state.get('bypass'):
             _logger.info('garage is back: room window again')
             BigWorld.callback(0.3, lambda: showRoom(state))
@@ -2790,7 +3028,7 @@ def _testExample():
 
 class EzTestRoomView(EzRoomView):
 
-    def _checkSlotJoin(self):
+    def _checkSlots(self):
         # test room: no real slot, never send a vehicle request
         pass
 
@@ -2838,35 +3076,31 @@ class EzTestRoomView(EzRoomView):
         data['rally'] = dict(data.get('rally') or {}, isCommander=False)
         self._test = data
         self._setReady(bool(player.get('readyState')) or slots[idx].get('playerStatus') == _STATUS_READY)
-        try:
-            from CurrentVehicle import g_currentVehicle
-            self._carouselCD = g_currentVehicle.item.intCD if g_currentVehicle.isPresent() else 0
-            g_currentVehicle.onChanged += self._testCarouselChanged
-        except Exception:
-            _logger.exception('test room: carousel subscription failed')
 
-    def onSameVehicleClick(self):
-        self._testCarouselChanged(sameClick=True)
-
-    def _testCarouselChanged(self, *args, **kwargs):
-        # carousel -> slot like EzRoomView._carouselToSlot, but only local (no server request)
+    def onVehicleClick(self):
+        # wie EzRoomView._pickVehicle, aber nur lokal (keine Anfrage)
         try:
             from CurrentVehicle import g_currentVehicle
             item = g_currentVehicle.item if g_currentVehicle.isPresent() else None
             cd = item.intCD if item is not None else 0
-            if (cd == self._carouselCD and not kwargs.get('sameClick')) or self._finalized:
-                return
-            self._carouselCD = cd
             data = self._test
-            if not cd or data['me'].get('isReady'):
+            if not cd or self._finalized:
+                return
+            if data['me'].get('isReady'):
+                self._say('ready', item)
                 return
             slot = data['slots'][data['me']['slotIdx']]
             if (slot.get('selectedVehicle') or {}).get('intCD') == cd:
                 return
             levels = data.get('levelsRange') or (data.get('room') or {}).get('levelsRange')
             if levels and item.level not in levels:
-                _logger.info('test room: carousel %s ignored (level %s, room %s)', cd, item.level, levels)
+                self._say('level', item, self._levelText(levels))
                 return
+            problem = _vehicleProblem(item)
+            if problem:
+                self._say(problem, item)
+                return
+            self._say(None)
             from gui.Scaleform.daapi.view.lobby.rally import vo_converters
             slot['selectedVehicle'] = vo_converters.makeVehicleVO(item, levels or None)
             _logger.info('test room: carousel -> slot: %s', cd)
@@ -2907,6 +3141,7 @@ class EzTestRoomView(EzRoomView):
             'timerAge': 0,
             'search': None,
             'reserveOptions': None,
+            'tankMessage': self._tankMessage,
         })
         return _clean(data)
 
@@ -2989,16 +3224,12 @@ class EzTestRoomView(EzRoomView):
 
     def _finalize(self):
         self._finalized = True
+        self._stopTimers()
         self._logPerf()
         self._hideWgTip()
         if self._state.get('testWindow') is not None and self._state['testWindow'].content in (None, self):
             self._state['testWindow'] = None
         self._state['testAutoReady'] = None
-        try:
-            from CurrentVehicle import g_currentVehicle
-            g_currentVehicle.onChanged -= self._testCarouselChanged
-        except Exception:
-            _logger.exception('test room: carousel unsubscription failed')
         _logger.info('test room closed')
         ViewImpl._finalize(self)
 

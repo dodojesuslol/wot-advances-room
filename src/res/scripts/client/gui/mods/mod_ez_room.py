@@ -65,10 +65,12 @@ def _devConfig():
 
 
 def _impl(fresh=False):
+    # wird bei jedem Karussell-Klick und jeder Systemnachricht gebraucht: dev.json nur beim ersten
+    # Mal und beim Neuladen (F5) lesen
+    if _implCache[0] is not None and not fresh:
+        return _implCache[0]
     config = _devConfig()
     if config is not None:
-        if _implCache[0] is not None and not fresh:
-            return _implCache[0]
         path = os.path.join(config['src'], _IMPL_PATH)
         try:
             with open(path, 'rb') as f:
@@ -84,6 +86,7 @@ def _impl(fresh=False):
         except Exception:
             _logger.exception('dev: loading %s failed, using packaged impl', path)
     from ez_room import impl
+    _implCache[0] = impl
     return impl
 
 
@@ -282,22 +285,15 @@ def _openTestRoom():
         _logger.exception('opening the test room failed')
 
 
-def _sameVehicleClick(orig):
-    # carousel click (new garage / old Flash carousel): WG ignores a click on the tank that is
-    # already selected (CurrentVehicle._selectVehicle returns early, no onChanged), so the room
-    # gets it from here: same invID before and after the click = click on the selected tank
+def _vehicleClick(orig):
+    # Klick im Karussell (neue Garage / altes Flash-Karussell): erst WG, dann der Raum. Der Klick
+    # selbst zaehlt, nicht g_currentVehicle.onChanged (kommt 0,2 s spaeter, auch ohne Klick, und
+    # gar nicht beim schon gewaehlten Panzer)
     def hooked(self, *args, **kwargs):
-        before = 0
-        try:
-            from CurrentVehicle import g_currentVehicle
-            before = g_currentVehicle.invID
-        except Exception:
-            _logger.exception('carousel click: current vehicle failed')
         result = orig(self, *args, **kwargs)
         try:
-            from CurrentVehicle import g_currentVehicle
-            if before and g_currentVehicle.invID == before:
-                _impl().onSameVehicleClick(_state)
+            if _state.get('window') is not None or _state.get('testWindow') is not None:
+                _impl().onVehicleClick(_state)
         except Exception:
             _logger.exception('carousel click hook failed')
         return result
@@ -311,7 +307,7 @@ def _hookVehicleClicks():
             ('gui.Scaleform.daapi.view.common.vehicle_carousel.carousel_environment', 'CarouselEnvironment', 'selectVehicle')):
         try:
             cls = getattr(__import__(modName, fromlist=[clsName]), clsName)
-            setattr(cls, attr, _sameVehicleClick(getattr(cls, attr)))
+            setattr(cls, attr, _vehicleClick(getattr(cls, attr)))
         except Exception:
             _logger.exception('carousel click hook %s failed', clsName)
 
