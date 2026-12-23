@@ -154,7 +154,9 @@ def _devUI():
                 files[name] = f.read().decode('utf-8')
         # Farben einsetzen wie build.py
         palette = {}
-        execfile(os.path.join(os.path.dirname(DEV['src'].rstrip('/')), 'tools', 'palette.py'), palette)
+        path = os.path.join(os.path.dirname(DEV['src'].rstrip('/')), 'tools', 'palette.py')
+        with open(path, 'rb') as f:
+            exec compile(f.read(), path, 'exec') in palette
         return json.dumps({'css': palette['resolvePalette'](files['style.css']), 'js': files['app.js']})
     except Exception:
         _logger.exception('dev: reading UI files failed')
