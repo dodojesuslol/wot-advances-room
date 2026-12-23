@@ -1,11 +1,11 @@
-# Testplan im Spiel (0.9.0)
+# Testplan im Spiel (0.9.1)
 
 Nach jedem Punkt abhaken. Klappt etwas nicht: Nummer und ungefähre Uhrzeit merken, der Rest steht in `game.log`.
 
 ## Ohne Clan-Gefecht (Mods-Liste → „EZ ROOM Testraum“)
 | Nr. | Schritt | Erwartet |
 |---|---|---|
-| 1 | Testraum öffnen | dunkler Raum, nur Schwarz/Grau/Weiß (außer Karte und Richtungsgrafik), alles lesbar, nichts abgeschnitten |
+| 1 | Testraum öffnen | dunkelblauer Raum mit Gold, Grün (bereit) und Rot (Fehler), alles lesbar, nichts abgeschnitten |
 | 2 | Maus über Knöpfe, Spieler, Reserven | werden heller, nichts flackert |
 | 3 | Raum an der Titelleiste ziehen, auch halb über den rechten Rand | folgt der Maus; danach lässt sich die Garage daneben anklicken |
 | 4 | Erlaubten Panzer im Karussell anklicken | steht sofort im eigenen Platz |

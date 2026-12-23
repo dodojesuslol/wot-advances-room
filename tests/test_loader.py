@@ -139,7 +139,7 @@ class Package(unittest.TestCase):
                 marshal.loads(data[8:])
         css = z.read('res/gui/gameface/mods/ez_room/style.css').decode('utf-8')
         self.assertNotIn('$', css)
-        self.assertIn('#0D0D0D', css)
+        self.assertIn('#0E1116', css)
 
 
 if __name__ == '__main__':

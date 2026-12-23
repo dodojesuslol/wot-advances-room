@@ -444,7 +444,7 @@ class DevMode(Room):
     def test_oberflaeche_aus_dem_projekt(self):
         self.w.impl.DEV = {'src': os.path.join(fakes.ROOT, 'src')}
         data = json.loads(self.w.impl._devUI())
-        self.assertIn('#0D0D0D', data['css'])
+        self.assertIn('#0E1116', data['css'])
         self.assertNotIn('$', data['css'])
         self.assertIn('engine.whenReady', data['js'])
 

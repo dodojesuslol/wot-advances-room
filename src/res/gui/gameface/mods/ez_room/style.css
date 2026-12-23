@@ -2,23 +2,28 @@
    Ganzer Raum = #panel (1038 x 707, von app.js platziert), der Rest des Fensters ist durchsichtig.
 
    FARBEN: nur hier aendern. tools/palette.py setzt sie beim Bauen ein. */
-$bg: #0D0D0D;      Hintergrund
-$panel: #1A1A1A;   Panels
-$field: #262626;   Buttons, Eingabefelder
-$hover: #333333;   Maus darueber
-$line: #404040;    Rahmen, Trennlinien
-$dim: #A6A6A6;     Text sekundaer
-$text: #F2F2F2;    Text primaer
-$on: #FFFFFF;      aktiv / ausgewaehlt (Flaeche oder Rahmen)
-$onText: #0D0D0D;  Text auf aktiver Flaeche
-$veil: rgba(13, 13, 13, 0.85);  Abdeckung ueber dem Raum
+$bg: #0E1116;      Hintergrund
+$panel: #181D25;   Panels
+$field: #242B36;   Buttons, Eingabefelder
+$hover: #323C4B;   Maus darueber
+$line: #3C4757;    Rahmen, Trennlinien
+$dim: #9DA9B8;     Text sekundaer
+$text: #F0F3F7;    Text primaer
+$on: #F5B041;      Akzent (Gold): aktiv / ausgewaehlt
+$onText: #14110A;  Text auf farbiger Flaeche
+$ready: #6FCB4F;   bereit, eigene Seite
+$readyBg: #20381F; Zeile eines bereiten Spielers
+$error: #FF6B5B;   Fehler, Gegner, letzte Sekunden
+$errorBg: #40201F; Flaeche dazu
+$info: #5CB8FF;    Links, Freunde, Einladungen
+$veil: rgba(14, 17, 22, 0.85);  Abdeckung ueber dem Raum
 
-/* ZUSTAENDE (ohne bunte Farben erkennbar):
+/* ZUSTAENDE (Farbe hilft, ist aber nie das einzige Zeichen):
    normal      Flaeche $field, Rahmen $line
    Maus        Flaeche $hover, Rahmen $dim
-   aktiv       weisse Flaeche mit schwarzem Text
+   aktiv       goldene Flaeche mit dunklem Text; bereit gruen + Haken
    gesperrt    halb durchsichtig, gestrichelter Rahmen, kein Maus-Effekt
-   Fehler      weisser Rahmen + "!" + Text
+   Fehler      roter Rahmen + "!" + Text
    SCHRIFT: 11 klein, 13 normal, 15 Titel, 18 Timer. ABSTAENDE: 4 / 8 / 12. */
 
 html, body {
@@ -56,17 +61,14 @@ body {
 .small { font-size: 11rem; }
 .grow { flex-grow: 1; }
 
-/* WGs bunte Symbole in Graustufen (Karte und Richtungsgrafik bleiben: Farbe = eigene/fremde Seite) */
-.vclass, .ricon, .ricon2, .ustatus, .sicon, .dinfo, .crown, .badge, .smiley, .alerticon, .frzicon, .frzbtn { filter: grayscale(1); }
-
 /* Titelleiste: ziehen = Raum verschieben */
-.titlebar { height: 34rem; flex-shrink: 0; display: flex; align-items: center; padding: 0 8rem 0 12rem; background-color: $panel; border-bottom: 1rem solid $line; cursor: default; }
+.titlebar { height: 34rem; flex-shrink: 0; display: flex; align-items: center; padding: 0 8rem 0 12rem; background-color: $panel; border-bottom: 1rem solid $on; cursor: default; }
 .ttext { flex-grow: 1; width: 0; font-size: 15rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tsession { flex-shrink: 0; display: flex; align-items: center; height: 20rem; margin-left: 12rem; padding: 0 8rem; border: 1rem solid $line; font-size: 11rem; }
 .tsession .sk { margin-left: 8rem; color: $dim; }
 .tsession .sk:first-child { margin-left: 0; }
 .tsession .sv { margin-left: 4rem; font-weight: bold; }
-.tbrand { flex-shrink: 0; margin: 0 12rem; color: $dim; font-size: 11rem; }
+.tbrand { flex-shrink: 0; margin: 0 12rem; color: $on; font-size: 11rem; }
 .tbtn { flex-shrink: 0; height: 22rem; margin-right: 8rem; padding: 0 8rem; display: flex; align-items: center; border: 1rem solid $line; background-color: $field; font-size: 11rem; cursor: pointer; }
 .tbtn:hover { border-color: $dim; background-color: $hover; }
 /* Minimieren / Schliessen: aus Balken gezeichnet, WGs Bilder waren auf Schwarz kaum zu sehen */
@@ -75,6 +77,7 @@ body {
 .wbtn:active { background-color: $on; }
 .wmin::before, .wclose::before, .wclose::after { content: ""; position: absolute; left: 6rem; top: 10rem; width: 12rem; height: 2rem; background-color: $text; }
 .wmin::before { top: 14rem; }
+.wclose:hover { border-color: $error; background-color: $errorBg; }
 .wclose::before { transform: rotate(45deg); }
 .wclose::after { transform: rotate(-45deg); }
 .wbtn:active::before, .wbtn:active::after { background-color: $onText; }
@@ -94,14 +97,14 @@ body {
 .vs { display: flex; align-items: center; }
 .clan { width: 120rem; font-size: 15rem; font-weight: bold; }
 .clan.mine { text-align: right; }
-.clan.enemy { color: $dim; }
-/* Clan ist bereit: Haken + weisse Schrift */
-.clan.ready { color: $on; }
+.clan.mine { color: $ready; }
+.clan.enemy { color: $error; }
+/* Clan ist bereit: Haken */
 .clan.mine.ready::before { content: "✓ "; }
 .clan.enemy.ready::after { content: " ✓"; }
-.timer { margin: 0 12rem; padding: 4rem 12rem; border: 1rem solid $line; background-color: $panel; font-size: 18rem; font-weight: bold; }
+.timer { margin: 0 12rem; padding: 4rem 12rem; border: 1rem solid $line; background-color: $panel; font-size: 18rem; font-weight: bold; color: $on; }
 /* letzte 10 Sekunden */
-.timer.alert { border-color: $on; background-color: $on; color: $onText; }
+.timer.alert { border-color: $error; background-color: $errorBg; color: $error; }
 .wait { color: $dim; }
 
 /* Richtungsgrafik */
@@ -122,7 +125,7 @@ body {
 /* Rumpf: Freiwillige | Team | Karte + Chat */
 .body { position: relative; flex-grow: 1; display: flex; padding: 8rem; min-height: 0; }
 .panel { position: relative; display: flex; flex-direction: column; background-color: $panel; border: 1rem solid $line; min-height: 0; }
-.ptitle { flex-shrink: 0; display: flex; align-items: center; height: 30rem; padding: 0 8rem; border-bottom: 1rem solid $line; font-weight: bold; }
+.ptitle { flex-shrink: 0; display: flex; align-items: center; height: 30rem; padding: 0 8rem; border-bottom: 1rem solid $line; font-weight: bold; color: $on; }
 .ptitle .count { margin-left: 8rem; padding: 0 6rem; border: 1rem solid $line; background-color: $field; }
 .empty { padding: 8rem; color: $dim; }
 
@@ -146,13 +149,13 @@ body {
 .cgroup { padding: 8rem 8rem 4rem; color: $dim; font-size: 11rem; }
 .ustatus { width: 16rem; height: 16rem; margin-right: 4rem; margin-left: -4rem; flex-shrink: 0; background-size: 16rem 16rem; background-repeat: no-repeat; }
 /* eingeladen, noch nicht im Raum: leeres Quadrat */
-.inv { box-sizing: border-box; width: 8rem; height: 8rem; margin-right: 6rem; border: 1rem solid $text; flex-shrink: 0; }
+.inv { box-sizing: border-box; width: 8rem; height: 8rem; margin-right: 6rem; border: 1rem solid $info; flex-shrink: 0; }
 .offline { opacity: 0.45; }
 .own { color: $on; font-weight: bold; }
-/* statt WGs Namensfarben: Freund = Quadrat davor, ignoriert = durchgestrichen (Tooltip nennt es) */
-.friend { width: 5rem; height: 5rem; margin-right: 5rem; background-color: $on; flex-shrink: 0; }
-.name.ignored { text-decoration: line-through; color: $dim; }
-.name.speak { background-image: url(img://gui/maps/icons/ez_room/speaking.png); background-size: 100rem 20rem; background-repeat: no-repeat; background-position: left center; filter: grayscale(1); }
+/* zusaetzlich zu WGs Namensfarben: Freund = Quadrat davor, ignoriert = durchgestrichen (Tooltip nennt es) */
+.friend { width: 5rem; height: 5rem; margin-right: 5rem; background-color: $info; flex-shrink: 0; }
+.name.ignored { text-decoration: line-through; }
+.name.speak { background-image: url(img://gui/maps/icons/ez_room/speaking.png); background-size: 100rem 20rem; background-repeat: no-repeat; background-position: left center; }
 
 /* Teamliste */
 .team { flex-grow: 1; width: 0; margin: 0 8rem; }
@@ -161,9 +164,9 @@ body {
 .slot { position: relative; display: flex; align-items: center; flex: 1 0 22rem; min-height: 22rem; max-height: 28rem; margin-bottom: 2rem; padding-right: 8rem; border-left: 3rem solid transparent; }
 .slot.taken { background-color: $field; }
 .slot.closed { opacity: 0.4; }
-.slot.mine { border-left-color: $dim; }
-/* bereit: heller + weisse Kante + Haken rechts */
-.slot.ready, .slot.mine.ready { background-color: $line; border-left-color: $on; }
+.slot.mine { border-left-color: $on; }
+/* bereit: gruen + Haken rechts */
+.slot.ready, .slot.mine.ready { background-color: $readyBg; border-left-color: $ready; }
 /* erlaubter Platz beim Ziehen */
 .slot.hl { background-color: $hover; border: 1rem dashed $on; }
 .clickable { cursor: pointer; }
@@ -185,25 +188,25 @@ body {
 .veh.pick:hover .vname, .veh.none.pick:hover, .slot.clickable:hover .take { text-decoration: underline; }
 .veh.none.pick, .take { color: $on; font-size: 13rem; }
 /* Panzer nicht einsatzbereit */
-.veh.bad .vname { color: $dim; }
-.veh.bad .vname::before { content: "! "; color: $on; }
+.veh.bad .vname { color: $error; }
+.veh.bad .vname::before { content: "! "; color: $error; }
 .tier { width: 26rem; flex-shrink: 0; text-align: center; color: $dim; font-size: 11rem; }
 .vclass { width: 16rem; height: 16rem; margin-right: 4rem; flex-shrink: 0; background-size: 16rem 16rem; }
 .vname { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vfold { width: 12rem; margin-right: 4rem; flex-shrink: 0; text-align: center; color: $dim; font-size: 11rem; cursor: pointer; }
 .vfold:hover { color: $on; }
 .vcount { margin-left: 4rem; padding: 0 4rem; border: 1rem solid $dim; font-size: 11rem; flex-shrink: 0; }
-.vstate { margin-left: 6rem; padding: 0 4rem; border: 1rem solid $on; font-size: 11rem; white-space: nowrap; }
+.vstate { margin-left: 6rem; padding: 0 4rem; border: 1rem solid $error; color: $error; font-size: 11rem; white-space: nowrap; }
 .ccounts { display: flex; align-items: center; margin-left: 12rem; font-weight: normal; }
 .ccount { display: flex; align-items: center; margin-right: 8rem; }
 .ccount.zero { opacity: 0.35; }
 .ccount.ctotal { padding-left: 8rem; border-left: 1rem solid $line; }
 
-/* Status rechts: Kaestchen leer = nicht bereit, weiss mit Haken = bereit, sonst WGs Symbol */
+/* Status rechts: Kaestchen leer = nicht bereit, gruen mit Haken = bereit, sonst WGs Symbol */
 .status { width: 20rem; flex-shrink: 0; display: flex; justify-content: flex-end; }
 .sicon { width: 16rem; height: 16rem; flex-shrink: 0; background-size: 16rem 16rem; }
 .sbox { box-sizing: border-box; width: 14rem; height: 14rem; margin-right: 1rem; flex-shrink: 0; border: 1rem solid $dim; }
-.sbox.yes { border-color: $on; background-color: $on; }
+.sbox.yes { border-color: $ready; background-color: $ready; }
 /* Haken aus zwei Balken */
 .tick { position: relative; width: 12rem; height: 12rem; }
 .tick::before { content: ""; position: absolute; left: 1rem; top: 7rem; width: 5rem; height: 2rem; background-color: $onText; transform: rotate(45deg); }
@@ -217,7 +220,9 @@ body {
 .roleover { position: absolute; right: 100%; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 2rem 0 8rem; background-color: $hover; visibility: hidden; }
 .slot.hov .roleover { visibility: visible; }
 .ibtn { margin-left: 4rem; padding: 2rem 6rem; border: 1rem solid $dim; background-color: $field; color: $text; font-size: 11rem; cursor: pointer; white-space: nowrap; }
+.ibtn.kick { border-color: $error; color: $error; }
 .ibtn:hover { border-color: $on; background-color: $on; color: $onText; }
+.ibtn.kick:hover { border-color: $error; background-color: $error; color: $onText; }
 .ricon2 { width: 18rem; height: 18rem; margin-left: 4rem; flex-shrink: 0; background-size: 18rem 18rem; background-repeat: no-repeat; }
 .rolebtn { display: flex; align-items: center; padding: 1rem; }
 .rolebtn .ricon2 { width: 16rem; height: 16rem; background-size: 16rem 16rem; margin: 0; opacity: 0.5; }
@@ -232,17 +237,17 @@ body {
 .readybar { position: relative; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 60rem; padding: 0 8rem; border-top: 1rem solid $line; }
 .readybar .state { max-width: 100%; box-sizing: border-box; height: 18rem; margin-bottom: 4rem; padding: 0 6rem; line-height: 16rem; border: 1rem solid transparent; color: $dim; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .readybar .state.hint { color: $on; }
-.readybar .state.error { border-color: $on; color: $on; }
+.readybar .state.error { border-color: $error; background-color: $errorBg; color: $error; }
 .btn.readybtn { margin-left: 0; min-width: 160rem; padding: 5rem 24rem; text-align: center; font-weight: bold; }
-/* wichtigste Aktion: weiss. Schon bereit: dunkel mit weissem Rahmen */
-.btn.readybtn.ready { border-color: $on; background-color: $on; color: $onText; }
-.btn.readybtn.ready:hover { border-color: $text; background-color: $dim; }
-.btn.readybtn.unready { border-color: $on; }
+/* wichtigste Aktion: gruen. Schon bereit: rot umrandet */
+.btn.readybtn.ready { border-color: $ready; background-color: $ready; color: $onText; }
+.btn.readybtn.ready:hover { border-color: $text; }
+.btn.readybtn.unready { border-color: $error; background-color: $errorBg; }
 .btn.readybtn.off, .btn.readybtn.off:hover, .btn.readybtn.off:active { opacity: 0.5; border: 1rem dashed $dim; background-color: $field; color: $dim; cursor: default; }
 .autoready { position: absolute; right: 8rem; bottom: 12rem; display: flex; flex-direction: row; align-items: center; color: $dim; font-size: 11rem; cursor: pointer; }
 .autoready:hover, .autoready.on { color: $text; }
 .autoready .chk { box-sizing: border-box; width: 14rem; height: 14rem; margin-right: 6rem; border: 1rem solid $dim; background-color: $field; }
-.autoready.on .chk { border-color: $on; background-color: $on; }
+.autoready.on .chk { border-color: $ready; background-color: $ready; }
 
 /* Karte: feste Masse (flex kam in Gameface anders heraus): 14 Rand + 1 + 10 x 20 + 1 */
 .side { width: 240rem; flex-shrink: 0; display: flex; flex-direction: column; }
@@ -257,7 +262,7 @@ body {
 .gmap { position: relative; box-sizing: border-box; width: 202rem; height: 202rem; flex-shrink: 0; display: flex; flex-direction: column; background-color: $bg; background-size: 100% 100%; border: 1rem solid $line; }
 .gmap.clickable { cursor: pointer; }
 .gmap.clickable:hover { border-color: $on; }
-.gdice { position: absolute; left: 46rem; top: 63rem; width: 107rem; height: 74rem; background-image: url(img://gui/maps/icons/ez_room/dice.png); background-size: 107rem 74rem; pointer-events: none; filter: grayscale(1); }
+.gdice { position: absolute; left: 46rem; top: 63rem; width: 107rem; height: 74rem; background-image: url(img://gui/maps/icons/ez_room/dice.png); background-size: 107rem 74rem; pointer-events: none; }
 .mpoint { position: absolute; width: 32rem; height: 32rem; background-size: 32rem 32rem; pointer-events: none; }
 .gpoint { position: absolute; width: 40rem; height: 40rem; background-image: url(img://gui/maps/icons/ez_room/gridclick.png); background-size: 40rem 40rem; pointer-events: none; }
 .grow-c { display: flex; flex-shrink: 0; width: 200rem; height: 20rem; }
@@ -274,8 +279,8 @@ body {
 .cline { margin: 0; line-height: 17rem; word-wrap: break-word; }
 .ctime { color: $dim; font-size: 11rem; }
 .cname { color: $on; font-weight: bold; cursor: pointer; }
-.clink { text-decoration: underline; cursor: pointer; }
-.clink:hover { background-color: $on; color: $onText; }
+.clink { color: $info; text-decoration: underline; cursor: pointer; }
+.clink:hover { background-color: $info; color: $onText; }
 .smiley { width: 16rem; height: 16rem; margin: 0 2rem; vertical-align: middle; }
 .chatin { flex-shrink: 0; display: flex; align-items: center; padding: 8rem; border-top: 1rem solid $line; }
 .chatin input { flex-grow: 1; width: 0; height: 22rem; padding: 0 6rem; border: 1rem solid $line; border-radius: 0; background-color: $field; color: $text; font-family: Warhelios; font-size: 13rem; }
@@ -290,7 +295,7 @@ body {
 .reserves { flex-shrink: 0; display: flex; align-items: center; margin-left: 4rem; }
 .rslot { position: relative; flex-shrink: 0; width: 36rem; height: 36rem; margin-left: 4rem; border: 1rem solid $line; background-color: $field; }
 .rslot.on { cursor: pointer; }
-.rslot.set { border-color: $dim; }
+.rslot.set { border-color: $on; }
 .rslot.on:hover { border-color: $text; background-color: $hover; }
 .rslot.open, .rslot.open:hover { border-color: $on; background-color: $hover; }
 .rslot.off { opacity: 0.5; border-style: dashed; }
@@ -329,7 +334,7 @@ body {
 
 /* Tooltip */
 .tip { display: none; position: absolute; max-width: 280rem; padding: 6rem 8rem; background-color: $bg; border: 1rem solid $dim; pointer-events: none; }
-.thead { font-weight: bold; margin-bottom: 4rem; }
+.thead { color: $on; font-weight: bold; margin-bottom: 4rem; }
 .tbody { color: $dim; font-size: 11rem; }
 
 /* Abdeckung: Warten, Suche, Wartung, Hinweise */

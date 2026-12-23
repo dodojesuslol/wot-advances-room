@@ -206,7 +206,13 @@ function badge(p) {
     return b && b.icon ? `<div class="badge" style="background-image:url(${img(b.icon)})"></div>` : "";
 }
 
-// Freund / ignoriert: frueher nur an WGs Namensfarbe zu sehen, jetzt als Zeichen (player VO tags)
+// WGs Namensfarbe (Clan, Freund, andere ...); der eigene Name und gezogene Spieler: style.css
+function nameColor(p) {
+    const c = p.dbID === me().dbID || p.dbID === ui.selCand ? "" : color((p.colors || [])[0]);
+    return c ? `style="color:${c}"` : "";
+}
+
+// Freund / ignoriert zusaetzlich als Zeichen (player VO tags)
 function relation(p) {
     const tags = (p && p.tags) || [];
     if (tags.indexOf("ignored") >= 0 || tags.indexOf("tmp_ignored") >= 0) return "ignored";
@@ -419,7 +425,7 @@ function renderCandidates() {
                         ${p.isInvite ? `<div class="inv"></div>` : ""}
                         ${p.statusIcon ? `<div class="ustatus" style="background-image:url(${img(p.statusIcon)})"></div>` : ""}
                         ${friendMark(p)}${badge(p)}
-                        <div class="name ${nameClass(p)} ${speaking(p.dbID) ? "speak" : ""}" ${nameTip(p)}>${esc(p.userName || p.fullName)}</div>
+                        <div class="name ${nameClass(p)} ${speaking(p.dbID) ? "speak" : ""}" ${nameTip(p)} ${nameColor(p)}>${esc(p.userName || p.fullName)}</div>
                         <div class="rating">${esc(p.rating || "")}</div>
                         ${isCommander() && !own ? `<div class="acts">${kickButton(p.dbID)}</div>` : ""}
                     </div>`;
@@ -520,7 +526,7 @@ function renderSlot(slot, idx, tankCount, tankId) {
             <div class="who">
                 ${p.isCommander ? `<div class="crown" data-tip="${esc(L("Kommandant", "Commander"))}"></div>` : ""}
                 ${friendMark(p)}${badge(p)}
-                <div class="name ${own ? "own" : ""} ${nameClass(p)} ${p.isOffline ? "offline" : ""} ${speaking(p.dbID) ? "speak" : ""}" ${nameTip(p)}>${esc(p.userName || p.fullName)}</div>
+                <div class="name ${own ? "own" : ""} ${nameClass(p)} ${p.isOffline ? "offline" : ""} ${speaking(p.dbID) ? "speak" : ""}" ${nameTip(p)} ${nameColor(p)}>${esc(p.userName || p.fullName)}</div>
                 ${slot.isLegionaries ? `<div class="tag leg">${L("Legionär", "Legionnaire")}</div>` : ""}
             </div>`;
     } else {
