@@ -64,3 +64,11 @@ folder into the WoT folder (raw data view, F5 reload of the UI from `mods\config
 - Feature list against WG's original room: [ROADMAP.md](ROADMAP.md) (German)
 
 Mod by dodojesuslol
+
+## Eigenes Fenster
+
+„Eigenes Fenster“ in der Titelleiste öffnet den Raum im Browser, z. B. auf dem zweiten Bildschirm. Dafür startet
+die Mod einen kleinen Webserver, der nur auf diesem PC erreichbar ist (`127.0.0.1`, zufälliger Port und geheimer
+Schlüssel in der Adresse). Er läuft erst nach dem Klick und endet, wenn das Fenster zu ist. Die Adresse nicht
+weitergeben und nicht im Stream zeigen. Rechtsklick-Menüs und WG-Tooltips gibt es nur im Spiel; Einladen,
+Konfigurieren und die Panzerauswahl öffnen sich ebenfalls dort.

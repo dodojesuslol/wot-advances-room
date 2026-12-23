@@ -1,4 +1,4 @@
-# Testplan im Spiel (0.9.2)
+# Testplan im Spiel (0.10.0)
 
 Nach jedem Punkt abhaken. Klappt etwas nicht: Nummer und ungefähre Uhrzeit merken, der Rest steht in `game.log`.
 
@@ -13,6 +13,7 @@ Nach jedem Punkt abhaken. Klappt etwas nicht: Nummer und ungefähre Uhrzeit merk
 | 6 | „Bereit!“, dann anderen Panzer anklicken | Meldung „Du bist Bereit“, alter Panzer bleibt |
 | 7 | UI-Skalierung im Spiel ändern | Raum bleibt im Bild, Klicks treffen richtig |
 | 7a | Ecke unten rechts größer und kleiner ziehen, dann Knöpfe, Liste und Karte anklicken | alles wächst mit, Schrift bleibt scharf, Klicks treffen; Doppelklick auf die Ecke = Originalgröße |
+| 7b | „Eigenes Fenster“ anklicken, im Browser Bereit, Chat und Panzer probieren, dann „Zurück ins Spiel“ | der Raum öffnet sich im Browser und ist im Spiel versteckt; Klicks wirken im Spiel; danach ist er wieder im Spiel |
 | 8 | Raum schließen, Karussell benutzen | Garage normal |
 
 ## Im echten Raum

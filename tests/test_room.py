@@ -440,6 +440,120 @@ class AutoReady(Room):
         self.assertTrue(self.back(True) >= 1)
 
 
+class OwnWindow(Room):
+    # eigenes Fenster mit echtem HTTP; die Spieluhr laeuft nebenbei weiter
+
+    def setUp(self):
+        super(OwnWindow, self).setUp()
+        w = self.w
+        self.browser, self.front = [], []
+        big = sys.modules['BigWorld']
+        big.wg_openWebBrowser = lambda url: self.browser.append(url) or True
+        big.wg_bringWindowToForeground = lambda: self.front.append(1)
+        res = sys.modules.get('ResMgr') or fakes._module('ResMgr')
+        res.isFile = lambda path: 'fehlt' not in path
+        res.openSection = lambda path: type('S', (object,), {'asBinary': 'a url(img://gui/x.png) ' + str(path)})()
+        w.open()
+        self.act('popout')
+        self.popout = w.state['popout']
+        self.url = self.browser[0]
+
+    def tearDown(self):
+        self.popout.popin()
+        self.w.clock.run(3)
+        super(OwnWindow, self).tearDown()
+
+    def act(self, action, **args):
+        self.w.view._EzRoomView__onAction(dict(args, action=action))
+
+    def ask(self, path, body=None, host=None, base=None):
+        # Anfrage im Thread, dabei die Spieluhr weiterdrehen
+        import threading
+        import time
+        import urllib2
+        out = []
+
+        def run():
+            request = urllib2.Request((base or self.url) + path, body, {'Host': host} if host else {})
+            try:
+                out.append((200, urllib2.urlopen(request, timeout=20).read()))
+            except urllib2.HTTPError as e:
+                out.append((e.code, ''))
+        thread = threading.Thread(target=run)
+        thread.start()
+        while thread.is_alive():
+            self.w.clock.run(0.05)
+            time.sleep(0.005)
+        self.w.clock.run(0.3)
+        return out[0]
+
+    def data(self, v='0'):
+        answer = json.loads(self.ask('data?v=' + v)[1])
+        return answer, json.loads(answer['data'] or 'null')
+
+    def hidden(self):
+        return json.loads(self.w.pushes[-1])['passive']
+
+    def test_raum_wandert_hin_und_zurueck(self):
+        self.assertFalse(self.hidden())  # Browser hat sich noch nicht gemeldet
+        answer, data = self.data()
+        self.assertEqual((data['passive'], len(data['slots']), self.hidden()), (False, 1, True))
+        self.ask('bye', '')
+        self.assertFalse(self.hidden())
+        self.data()
+        self.assertTrue(self.hidden())
+        self.ask('action', '{"action": "popin"}')
+        self.assertFalse(self.hidden())
+        self.assertIsNone(self.w.state['popout'])
+        self.assertIsNotNone(self.w.state['window'])
+
+    def test_schalter_im_spiel_holt_zurueck(self):
+        self.data()
+        self.w.impl.showRoom(self.w.state, toggle=True)
+        self.assertFalse(self.hidden())
+        self.assertIsNotNone(self.w.state['window'])
+
+    def test_aktionen(self):
+        self.data()
+        self.ask('action', '{"action": "ready"}')
+        self.assertEqual(self.w.entity.requests, [('doAction', None)])
+        for name in ('minimize', 'moveTo', 'devReload', 'quatsch'):
+            self.ask('action', json.dumps({'action': name}))
+        self.assertIsNotNone(self.w.state['window'])
+        self.assertEqual(self.front, [])
+        self.assertEqual(self.ask('action', 'kein json')[0], 400)
+
+    def test_neue_daten_kommen_an(self):
+        answer, data = self.data()
+        self.w.tank(2)
+        self.w.entity.slotCD = 2
+        self.w.view.mark()
+        self.w.clock.run(1)
+        self.assertEqual(self.data(answer['v'])[1]['slots'][0]['selectedVehicle']['intCD'], 2)
+
+    def test_raum_zu_und_wieder_auf(self):
+        answer, data = self.data()
+        self.w.impl.closeRoom(self.w.state)
+        answer, data = self.data(answer['v'])
+        self.assertIsNone(data)
+        self.w.open()
+        self.assertEqual(len(self.data(answer['v'])[1]['slots']), 1)
+        self.assertTrue(self.hidden())
+
+    def test_fremde_kommen_nicht_rein(self):
+        root = self.url.rsplit('/', 2)[0] + '/'
+        self.assertEqual(self.ask('', base=root)[0], 403)
+        self.assertEqual(self.ask('data?v=0', base=root + '0' * 32 + '/')[0], 403)
+        self.assertEqual(self.ask('', host='boese.example')[0], 403)
+        for path in ('img/gui/../scripts/x.png', 'img/scripts/x.png', 'img/gui/x.xml', 'img/gui/fehlt.png'):
+            self.assertEqual(self.ask(path)[0], 404, path)
+        self.assertEqual(self.ask('img/gui/x.png')[0], 200)
+
+    def test_dateien(self):
+        self.assertIn('popout.js', self.ask('')[1])
+        self.assertIn('url(img/gui/x.png)', self.ask('style.css')[1])
+
+
 class DevMode(Room):
 
     def test_oberflaeche_aus_dem_projekt(self):

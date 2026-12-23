@@ -1129,10 +1129,13 @@ const ZOOM_MAX = 2;
 let zoomWish = 1; // gespeicherter Wunsch; zoom() begrenzt ihn auf den Bildschirm
 let zdrag = null; // Groesse ziehen {mx, my, z}
 function zoom() {
+    if (POPOUT) return Math.min(window.innerWidth / PANEL_W, window.innerHeight / PANEL_H);
     const c = fullMode() ? clientRem() : null;
     const max = c ? Math.min(ZOOM_MAX, c.w / PANEL_W, c.h / PANEL_H) : ZOOM_MAX;
     return Math.max(ZOOM_MIN, Math.min(max, zoomWish));
 }
+// im eigenen Browserfenster (popout.js): der Raum fuellt das Fenster
+const POPOUT = !!window.ezPopout;
 const RESIZE_RETRY_MS = 50;
 let appliedSize = "";
 let resizeTimer = 0;
@@ -1229,6 +1232,7 @@ function applyViewSize() {
 
 // keeps at least a part of the title bar on the screen
 function clampPos(p) {
+    if (POPOUT) return { x: Math.round((window.innerWidth - PANEL_W * zoom()) / 2), y: Math.round((window.innerHeight - PANEL_H * zoom()) / 2) };
     const c = clientRem();
     return { x: Math.round(Math.max(120 - PANEL_W * zoom(), Math.min(c.w - 120, p.x))), y: Math.round(Math.max(0, Math.min(c.h - 35, p.y))) };
 }
@@ -1369,7 +1373,7 @@ let inputAreaRetry = 0;
 let inputAreaTries = 0;
 const INPUT_AREA_TRIES = 300; // etwa 5 s
 function updateInputArea() {
-    if (!fullMode()) return;
+    if (POPOUT || !fullMode()) return;
     const panel = document.getElementById("panel");
     if (!panel) return;
     try {
@@ -1425,12 +1429,13 @@ let chatStick = true; // keep the chat scrolled to the newest line
 // WG's window buttons (Window.as minimizeBtn / closeBtnEx); X is off while a search runs (WG too)
 function renderTitlebar() {
     return `
-        <div class="titlebar" data-drag="1">
+        <div class="titlebar" ${POPOUT ? "" : `data-drag="1"`}>
             <div class="ttext">${esc(data.title || "EZ ROOM")}</div>
             ${renderSession()}
             <div class="tbrand">EZ ROOM</div>
-            ${data.testRoom ? `<div class="tbtn" data-act="wgFake" data-tip="${esc(L("{HEADER}WG-Original (Nachbau){/HEADER}{BODY}Testraum: dieselben Daten im Layout von WGs Flash-Raum, nur zum Ansehen.{/BODY}", "{HEADER}WG original (replica){/HEADER}{BODY}Test room: the same data in the layout of WG's Flash room, view only.{/BODY}"))}">${L("WG-Raum", "WG room")}</div>` : `<div class="tbtn" data-act="wgRoom" data-tip="${esc(L("{HEADER}WG-Raum{/HEADER}{BODY}WGs eigenen Raum öffnen. WGs Raum minimieren und unten in der Chat-Leiste wieder anklicken = EZ ROOM (oder Mods-Liste).{/BODY}", "{HEADER}WG room{/HEADER}{BODY}Open WG's own room. Minimize it and click it in the chat bar again = EZ ROOM (or the mods list).{/BODY}"))}">${L("WG-Raum", "WG room")}</div>`}
-            <div class="wbtn wmin" data-act="minimize" data-tip="${esc(L("Minimieren", "Minimize"))}"></div>
+            <div class="tbtn" data-act="${POPOUT ? "popin" : "popout"}" data-tip="${esc(POPOUT ? L("Dieses Fenster schließen, der Raum ist wieder im Spiel", "Close this window, the room is back in the game") : L("Raum als eigenes Fenster im Browser öffnen, z. B. auf dem zweiten Bildschirm", "Open the room as its own window in the browser, e.g. on the second screen"))}">${POPOUT ? L("Zurück ins Spiel", "Back to the game") : L("Eigenes Fenster", "Own window")}</div>
+            ${POPOUT ? "" : data.testRoom ? `<div class="tbtn" data-act="wgFake" data-tip="${esc(L("{HEADER}WG-Original (Nachbau){/HEADER}{BODY}Testraum: dieselben Daten im Layout von WGs Flash-Raum, nur zum Ansehen.{/BODY}", "{HEADER}WG original (replica){/HEADER}{BODY}Test room: the same data in the layout of WG's Flash room, view only.{/BODY}"))}">${L("WG-Raum", "WG room")}</div>` : `<div class="tbtn" data-act="wgRoom" data-tip="${esc(L("{HEADER}WG-Raum{/HEADER}{BODY}WGs eigenen Raum öffnen. WGs Raum minimieren und unten in der Chat-Leiste wieder anklicken = EZ ROOM (oder Mods-Liste).{/BODY}", "{HEADER}WG room{/HEADER}{BODY}Open WG's own room. Minimize it and click it in the chat bar again = EZ ROOM (or the mods list).{/BODY}"))}">${L("WG-Raum", "WG room")}</div>`}
+            ${POPOUT ? "" : `<div class="wbtn wmin" data-act="minimize" data-tip="${esc(L("Minimieren", "Minimize"))}"></div>`}
             ${data.search ? "" : `<div class="wbtn wclose" data-act="close" data-tip="${esc(L("Schließen", "Close"))}"></div>`}
         </div>`;
 }
@@ -1628,7 +1633,7 @@ function buildLayout() {
     root.innerHTML = `
         <div id="panel" class="win">
             ${hole("titlebar")}${hole("header")}${hole("dirrow")}<div class="body">${body}${hole("cover")}</div>${hole("footer")}${hole("popup")}
-            <div class="grip" data-grip="1" data-tip="${esc(L("Ziehen: Größe ändern · Doppelklick: Originalgröße", "Drag: resize · Double click: original size"))}"></div>
+            <div class="grip" ${POPOUT ? `style="display:none"` : ""} data-grip="1" data-tip="${esc(L("Ziehen: Größe ändern · Doppelklick: Originalgröße", "Drag: resize · Double click: original size"))}"></div>
         </div>
         <div id="tip" class="tip"></div>`;
     Object.keys(parts).forEach((name) => delete parts[name]);
@@ -1826,7 +1831,7 @@ document.addEventListener("click", (e) => {
     const act = el.getAttribute("data-act");
     const id = Number(el.getAttribute("data-id"));
     const slot = Number(el.getAttribute("data-slot"));
-    if (act === "minimize" || act === "close" || act === "wgRoom" || act === "searchCancel" || act === "maintenanceRefresh") send({ action: act });
+    if (act === "popout" || act === "popin" || act === "minimize" || act === "close" || act === "wgRoom" || act === "searchCancel" || act === "maintenanceRefresh") send({ action: act });
     else if (act === "unfreeze") send({ action: "unfreeze", slot: slot });
     else if (act === "wgFake") {
         ui.wgFake = !ui.wgFake;
@@ -1867,7 +1872,8 @@ document.addEventListener("click", (e) => {
         render();
     } else if (act === "copyLink") {
         const url = el.getAttribute("data-url") || "";
-        send({ action: "copyLink", url: url });
+        if (POPOUT) navigator.clipboard.writeText(url).catch(() => {});
+        else send({ action: "copyLink", url: url });
         copiedLink = url;
         if (copiedTimer) clearTimeout(copiedTimer);
         copiedTimer = setTimeout(() => {

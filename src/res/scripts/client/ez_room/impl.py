@@ -27,7 +27,7 @@ from helpers.i18n import makeString
 from adisp import adisp_process
 from skeletons.gui.impl import IGuiLoader
 
-__version__ = '0.9.2'
+__version__ = '0.10.0'
 _logger = logging.getLogger('EZ_ROOM')
 _logger.setLevel(logging.INFO)
 _LAYOUT_PATH = ('ez_room', 'views', 'EzRoomView')
@@ -152,7 +152,7 @@ def _devUI():
         return u''
     try:
         files = {}
-        for name in ('style.css', 'app.js'):
+        for name in ('style.css', 'app.js', 'popout.js'):
             with open(os.path.join(DEV['src'], _UI_DIR, name), 'rb') as f:
                 files[name] = f.read().decode('utf-8')
         # Farben einsetzen wie build.py
@@ -160,7 +160,7 @@ def _devUI():
         path = os.path.join(os.path.dirname(DEV['src'].rstrip('/')), 'tools', 'palette.py')
         with open(path, 'rb') as f:
             exec compile(f.read(), path, 'exec') in palette
-        return json.dumps({'css': palette['resolvePalette'](files['style.css']), 'js': files['app.js']})
+        return json.dumps({'css': palette['resolvePalette'](files['style.css']), 'js': files['app.js'], 'popout': files['popout.js']})
     except Exception:
         _logger.exception('dev: reading UI files failed')
         return u''
@@ -1205,6 +1205,7 @@ class EzRoomView(ViewImpl):
     def _finalize(self):
         self._finalized = True
         self._stopTimers()
+        self._detachPopout()
         self._logPerf()
         self._hideWgTip()
         try:
@@ -2273,13 +2274,17 @@ class EzRoomView(ViewImpl):
                 return
             self._lastKey = key
             start = time.time()
-            payload = json.dumps(data)
+            popped = self._poppedOut()
+            # Raum steckt im eigenen Fenster: im Spiel verstecken wie bei offenen WG-Fenstern
+            payload = json.dumps(dict(data, passive=True) if popped else data)
             if DEV:
                 self._perfAdd('push:json', start)
             start = time.time()
             self.viewModel.setData(payload)
             if DEV:
                 self._perfAdd('push:setData', start)
+            if popped:
+                self._state['popout'].publish(self, data)
             self._perf['pushes'] += 1
             self._perf['bytes'] += len(payload)
         except Exception:
@@ -2288,6 +2293,23 @@ class EzRoomView(ViewImpl):
         if DEV and not getattr(self, '_snapshotPending', False):
             self._snapshotPending = True
             self._later(2.0, self._writeSnapshot)
+
+    def _poppedOut(self):
+        popout = self._state.get('popout')
+        return popout is not None and popout.isOpen()
+
+    def _detachPopout(self):
+        popout = self._state.get('popout')
+        if popout is not None:
+            popout.detach(self)
+
+    def _openPopout(self):
+        from ez_room import popout
+        files = None
+        if DEV:
+            ui = json.loads(_devUI())
+            files = {'app.js': ui['js'], 'style.css': ui['css'], 'popout.js': ui['popout']}
+        popout.openWindow(self._state, self, files)
 
     def _writeSnapshot(self):
         # dev only: last room state as a file, used by the browser preview harness
@@ -2426,6 +2448,9 @@ class EzRoomView(ViewImpl):
         entity = roomEntity()
         from gui.prb_control.entities.base.unit.ctx import AssignUnitCtx, KickPlayerUnitCtx, ChangeOpenedUnitCtx
         if action == 'uiReady':
+            popout = self._state.get('popout')
+            if popout is not None:
+                popout.attach(self)  # Fenster wartet noch, z. B. nach einem Gefecht
             if not self._uiReady:
                 self._uiReady = True
                 _logger.info('room UI ready (%s mode)', self._mode)
@@ -2436,6 +2461,8 @@ class EzRoomView(ViewImpl):
         elif action == 'rawView':
             self._rawOpen = bool(args.get('open'))
             self._push(force=True)
+        elif action == 'popout':
+            self._openPopout()
         elif action == 'minimize':
             self.minimize()
         elif action == 'close':
@@ -2853,7 +2880,10 @@ def showRoom(state, toggle=False):
         return False
     window = state.get('window')
     if window is not None:
-        if toggle and window.content is not None:
+        popout = state.get('popout')
+        if toggle and popout is not None and popout.isOpen():
+            popout.popin()  # Raum steckt im eigenen Fenster: zurueckholen
+        elif toggle and window.content is not None:
             window.content.minimize()
         return True
     destroyWgRoomWindow()
@@ -3201,7 +3231,7 @@ class EzTestRoomView(EzRoomView):
         self._snapshotPending = False  # the test room never overwrites the real room's snapshot
 
     def _action(self, action, args):
-        if action in ('uiReady', 'log', 'rawView', 'autoReady', 'savePos', 'saveZoom', 'moveTo', 'sort', 'copyLink', 'wgTipHide'):
+        if action in ('uiReady', 'log', 'rawView', 'autoReady', 'savePos', 'saveZoom', 'moveTo', 'sort', 'copyLink', 'wgTipHide', 'popout'):
             return super(EzTestRoomView, self)._action(action, args)
         if action in ('minimize', 'close', 'back', 'wgRoom'):
             self.close()
@@ -3250,6 +3280,7 @@ class EzTestRoomView(EzRoomView):
     def _finalize(self):
         self._finalized = True
         self._stopTimers()
+        self._detachPopout()
         self._logPerf()
         self._hideWgTip()
         if self._state.get('testWindow') is not None and self._state['testWindow'].content in (None, self):
